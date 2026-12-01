@@ -32,6 +32,25 @@ class ListMeta(NoheadModel):
     has_more: bool
 
 
+class Project(NoheadModel):
+    id: str
+    object: str
+    organization_id: str
+    name: str
+    slug: str
+    deleted_at: NullableTimestamp
+    """When it was scheduled for deletion (`DELETE /v1/projects/{id}`); null unless it is."""
+    purge_after: NullableTimestamp
+    """When a scheduled deletion becomes permanent; null otherwise."""
+    created_at: Timestamp
+    updated_at: Timestamp
+
+
+class ProjectList(NoheadModel):
+    data: list[Project]
+    meta: ListMeta
+
+
 class RecordFilterValueObject(NoheadModel):
     eq: str | None = None
     ne: str | None = None
