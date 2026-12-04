@@ -65,7 +65,7 @@ nohead = Nohead(
 | `headers` | none | Added to every request. They replace the SDK's own (`Authorization`, `User-Agent`...) whatever the case of their names, but not the ones it sets from a call's options (`Content-Type`, `Idempotency-Key`, `If-Match`, `Nohead-Change-Note`). |
 | `warnings` | `True` | Warns (`NoheadWarning`) about deprecated operations and plan usage, once each. |
 | `on_retry` | none | Called before each retry's wait, with a `RetryEvent`. See [retries](#retries-and-idempotency). |
-| `rich_text` | documents | How rich text fields read: `"html"` or `"markdown"` for a string. See [rich text](#rich-text). |
+| `rich_text` | documents | How rich text fields read: `"html"`, `"markdown"` or `"text"` for a string. See [rich text](#rich-text). |
 | `http_client` | a new `httpx.Client` | Bring your own for proxies or custom transports. |
 
 An empty string counts as not given, as an empty environment variable does: `api_key=""` reads `NOHEAD_API_KEY`, an empty `NOHEAD_API_URL` means `https://api.nohead.io`, and so on.
@@ -148,16 +148,17 @@ nohead.drafts.merge(draft.id)  # or drafts.schedule(draft.id, merge_at=...)
 
 ## Rich text
 
-Write a rich text field as Markdown or as a document: `data={"body": "# Hello\n\nThe **first** post."}`. It reads as the document unless you ask for HTML or Markdown with `rich_text`, on the client for every call, or on a call that returns records or drafts:
+Write a rich text field as Markdown or as a document: `data={"body": "# Hello\n\nThe **first** post."}`. It reads as the document unless you ask for HTML, Markdown or plain text with `rich_text`, on the client for every call, or on a call that returns records or drafts:
 
 ```python
 nohead = Nohead(rich_text="html")
 post = nohead.records.get("rec_01J9...")
 post.data["body"]  # a string of HTML, to put in a page as it is
 nohead.records.get(post.id, rich_text="markdown")  # a call's own wins
+nohead.records.get(post.id, rich_text="text").data["body"][:160]  # an excerpt
 ```
 
-The field's value is then a string, in records embedded with `expand` too, and so are the `before` and `after` of a `diff` or a revert preview's `changes`. Revisions and webhooks keep documents. A string you write is read as Markdown, so write back Markdown or the document, never the HTML.
+The field's value is then a string, in records embedded with `expand` too, and so are the `before` and `after` of a `diff` or a revert preview's `changes`. Revisions and webhooks keep documents. `"text"` is plain text: each block, list item and table cell on a line of its own, without markup or images (alt text too), the text a field's `min_length` and `max_length` count. A string you write is read as Markdown, so write back Markdown or the document, never the HTML or the text.
 
 ## Pagination
 
