@@ -194,8 +194,8 @@ class LongTextFieldConfiguration(NoheadModel):
 class RichTextFieldConfiguration(NoheadModel):
     """A rich text document up to 1,000,000 bytes (`too_large`), written as Markdown or a
     document (see `RecordData`). `min_length` and `max_length` count its text as a reader
-    reads it: its characters, and a line break between blocks and for each hard break; not
-    markup, Markdown syntax or images.
+    reads it, as records read with `rich_text=text`: its characters, and a line break
+    between blocks and for each hard break; not markup, Markdown syntax or images.
     """
 
     description: str | None = None
@@ -1034,8 +1034,8 @@ class RevertPreview(NoheadModel):
     data: RecordData
     changes: list[Change]
     """What the revert would change. Rich text values read as `rich_text` asks, like `data`; a
-    change that HTML or Markdown can't show (an underline, in Markdown) reads the same on
-    both sides.
+    change that the format can't show (an underline in Markdown, any formatting or image in
+    text) reads the same on both sides.
     """
 
 

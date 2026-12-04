@@ -438,8 +438,8 @@ class RelationSearchOptions(TypedDict):
 class RichTextFieldConfiguration(TypedDict):
     """A rich text document up to 1,000,000 bytes (`too_large`), written as Markdown or a
     document (see `RecordData`). `min_length` and `max_length` count its text as a reader
-    reads it: its characters, and a line break between blocks and for each hard break; not
-    markup, Markdown syntax or images.
+    reads it, as records read with `rich_text=text`: its characters, and a line break
+    between blocks and for each hard break; not markup, Markdown syntax or images.
     """
 
     description: NotRequired[str]
