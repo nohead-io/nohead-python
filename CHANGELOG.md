@@ -5,6 +5,12 @@ Changes to the `nohead` package that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## Unreleased
+
+- `rich_text` takes `"text"`: rich text as plain text, without markup or
+  images, for excerpts, descriptions and previews. Each block, list item and
+  table cell is on a line of its own.
+
 ## 0.26.0
 
 - `expand` takes a dotted key, which reaches one relation further:

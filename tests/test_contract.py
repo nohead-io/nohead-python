@@ -15,7 +15,7 @@ import inspect
 import re
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, get_args
 
 import httpx
 import pytest
@@ -23,10 +23,11 @@ from pydantic import BaseModel
 
 from nohead import AsyncNohead, AsyncPage, Nohead, NoheadWarning, Page
 from nohead._generated.operations import OPERATIONS
+from nohead.types import RichText
 
 from .calls import every_call, example_reply, mock_reply
 from .conftest import Make, Recorder, api_error, json_response, make_sync, raw, record, resolve
-from .spec import ROUTES, VARIANTS, declared_headers, errors, route_of_request
+from .spec import ROUTES, SPEC, VARIANTS, declared_headers, errors, route_of_request
 
 TIMESTAMP = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)")
 
@@ -89,7 +90,7 @@ def every_parameter(nohead: Any) -> list[Callable[[], Any]]:
         ),
         lambda: nohead.audit_events.list(filter={"resource_type": "record"}),
         lambda: nohead.records.list("posts", rich_text="html"),
-        lambda: nohead.records.get("rec_01J9ZQ3F8X", rich_text="markdown"),
+        lambda: nohead.records.get("rec_01J9ZQ3F8X", rich_text="text"),
         lambda: nohead.records.create("posts", data={"body": "# Hi"}, rich_text="markdown"),
         lambda: nohead.records.update("rec_01J9ZQ3F8X", data={}, rich_text="html"),
         lambda: nohead.records.delete("rec_01J9ZQ3F8X", rich_text="html"),
@@ -245,6 +246,11 @@ def public_methods(obj: object, prefix: str = "") -> dict[str, Callable[..., Any
         elif hasattr(value, "_client"):
             found |= public_methods(value, f"{prefix}{name}.")
     return found
+
+
+def test_rich_text_takes_the_formats_the_contract_has() -> None:
+    formats = SPEC["components"]["parameters"]["RichText"]["schema"]["enum"]
+    assert sorted(get_args(RichText)) == sorted(formats)
 
 
 def test_both_clients_have_the_same_methods() -> None:
