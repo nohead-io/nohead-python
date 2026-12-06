@@ -1,4 +1,4 @@
-"""Every API-key operation in the contract must be reachable from the SDK's public
+"""Every operation in the contract must be reachable from the SDK's public
 methods, every request must match its operation (method, path, declared query parameters
 and their values, and the JSON body), and every declared query parameter must be sent by
 some call. A new operation or query parameter in openapi.json fails this test until a
@@ -64,6 +64,8 @@ def every_parameter(nohead: Any) -> list[Callable[[], Any]]:
         lambda: nohead.records.search("posts", "hello", limit=5, cursor="cur_x"),
         lambda: nohead.search("hello", limit=5, cursor="cur_x"),
         lambda: nohead.collections.list(limit=5, cursor="cur_x"),
+        lambda: nohead.projects.list(deleted=True, limit=5, cursor="cur_x"),
+        lambda: nohead.organizations.list(deleted=True, limit=5, cursor="cur_x"),
         lambda: nohead.records.scheduled_changes("posts", limit=5, cursor="cur_x"),
         lambda: nohead.records.drafts("rec_01J9ZQ3F8X", limit=5, cursor="cur_x"),
         lambda: nohead.drafts.list("posts", sort="updated_at", limit=5, cursor="cur_x"),

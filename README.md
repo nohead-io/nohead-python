@@ -57,9 +57,9 @@ nohead = Nohead(
 
 | Option | Default | |
 |---|---|---|
-| `api_key` | `NOHEAD_API_KEY` | A project API key (`nohead_sk_...`, or `nohead_pk_...` when published-only). Required. |
+| `api_key` | `NOHEAD_API_KEY` | A project API key (`nohead_sk_...`, or `nohead_pk_...` when published-only), or a connection's access token. Required. |
 | `base_url` | `NOHEAD_API_URL`, else `https://api.nohead.io` | The API's address. The CLI reads the same variable, so one environment points both at the same API. |
-| `project_id` | the key's project | Looked up once with `GET /v1/me` when omitted (calls made at the same time share the lookup). |
+| `project_id` | the key's project | Looked up once with `GET /v1/me` when omitted (calls made at the same time share the lookup). Given, it's sent as `Nohead-Project`, which a connection needs. |
 | `max_retries` | `2` | See [retries](#retries-and-idempotency). |
 | `timeout` | `60.0` | Seconds an attempt may go without progress: to connect, to send, to get the response, and between reads of it. A response that keeps arriving doesn't time out. |
 | `headers` | none | Added to every request. They replace the SDK's own (`Authorization`, `User-Agent`...) whatever the case of their names, but not the ones it sets from a call's options (`Content-Type`, `Idempotency-Key`, `If-Match`, `Nohead-Change-Note`). |
@@ -71,6 +71,18 @@ nohead = Nohead(
 An empty string counts as not given, as an empty environment variable does: `api_key=""` reads `NOHEAD_API_KEY`, an empty `NOHEAD_API_URL` means `https://api.nohead.io`, and so on.
 
 API keys belong to a project, so methods like `collections.list()` need no project ID. Collections can be named by ID or slug everywhere.
+
+An app that signs people in to Nohead with OAuth calls the API with the connection's access token in place of a key. A connection can reach several projects: `projects.list()` lists them, and `organizations.list()` their organizations, with what the person's role allows in each. A client given one as `project_id` works in that project, so list projects with a client given none:
+
+```python
+nohead = Nohead(api_key=access_token)
+for project in nohead.projects.list():
+    print(project.name)
+
+website = Nohead(api_key=access_token, project_id="prj_...")
+```
+
+An access token lasts an hour. To keep a client, give it an `http_client` whose auth sends the current token, refreshed by your OAuth library, in the `Authorization` header.
 
 Close the client when you're done with it, or use it as a context manager: `with Nohead() as nohead: ...`.
 
@@ -413,8 +425,10 @@ It's also available as `nohead.webhooks.unwrap(...)` on a client. Events can arr
 | `feature_flags` | `list` |
 | `me` | `get` |
 | `health` | `check` |
+| `projects` | `list` (a connection's) |
+| `organizations` | `list` (a connection's) |
 
-The SDK covers every operation an API key can call. Organizations, projects, members and API keys are managed in the web app. The full API is documented at [docs.nohead.io](https://docs.nohead.io).
+The SDK covers every operation an API key or a connection can call. Organizations, projects, members and API keys are managed in the web app. The full API is documented at [docs.nohead.io](https://docs.nohead.io).
 
 ## Development
 
@@ -443,7 +457,7 @@ git diff --exit-code                     # fails if a generated file was stale
   - the operation table, `src/nohead/_generated/operations.py`
 - **The async client is the source.** `src/nohead/_async` is written by hand, and `scripts/unasync.py` generates the sync client in `src/nohead/_sync` from it. Edit only the async code.
 - The tests' mock transport (`tests/conftest.py`) checks every request against its operation in the contract, and every reply against what the operation documents for its status (`tests/spec.py`), so a fixture can't drift from the API. Build replies from the contract's examples (`example_of("Asset", status="ready")`); wrap one that breaks the contract on purpose, such as a gateway's error page, in `raw()`. A `NoheadWarning` fails a test that doesn't expect it.
-- `tests/test_contract.py` calls every public method of both clients. It fails when an API-key operation in the contract has no method, when a query parameter is never sent (no method takes it, or no call passes it), or when a request doesn't match its operation (method, path, query parameters and JSON body, against their schemas). Each call gets an example of its operation's response, built from the contract's schema, and must return it, parsed without a `NoheadWarning`.
+- `tests/test_contract.py` calls every public method of both clients. It fails when an operation in the contract has no method, when a query parameter is never sent (no method takes it, or no call passes it), or when a request doesn't match its operation (method, path, query parameters and JSON body, against their schemas). Each call gets an example of its operation's response, built from the contract's schema, and must return it, parsed without a `NoheadWarning`.
 
 The smoke test (`smoke/smoke.py`) runs the core flow against a real API, with both clients, using the built package. The Nohead API repository runs it in its end-to-end tests and before every release.
 

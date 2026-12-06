@@ -262,6 +262,10 @@ def headers(
         "Nohead-Client": f"sdk-python/{__version__}",
         "User-Agent": USER_AGENT,
     }
+    # A connection reaches several projects: this keeps a request to the client's,
+    # where collections resolve by slug. An API key's has one.
+    if settings.project_id:
+        defaults["Nohead-Project"] = settings.project_id
     # The headers the request's options set win over the client's `headers`.
     options: dict[str, str] = {}
     if has_body:

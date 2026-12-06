@@ -58,7 +58,7 @@ class APIClient:
     def _look_up_project(self) -> str:
         me = self.request("me_get", cast=Principal)
         if me.api_key is None:
-            raise NoheadError("The credentials are not a project API key")
+            raise NoheadError("The credentials are not a project API key: pass project_id")
         return me.api_key.project_id
 
     def request(

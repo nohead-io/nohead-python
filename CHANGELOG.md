@@ -5,6 +5,17 @@ Changes to the `nohead` package that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## Unreleased
+
+- `projects.list()` and `organizations.list()` list the projects a connection
+  covers and their organizations, each with what the person's role allows.
+  They take a connection's access token, passed as `api_key`: an API key has
+  one project, and the API refuses them.
+
+- A client given a `project_id` names it in each request (`Nohead-Project`),
+  so a connection's client works in that project and finds its collections by
+  slug. An API key's requests carry it too, and the API ignores it there.
+
 ## 0.27.0
 
 - `rich_text` takes `"text"`: rich text as plain text, without markup or

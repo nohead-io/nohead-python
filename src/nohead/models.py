@@ -32,6 +32,36 @@ class ListMeta(NoheadModel):
     has_more: bool
 
 
+class Organization(NoheadModel):
+    id: str
+    object: str
+    name: str
+    slug: str
+    plan: str
+    role: str | None
+    """The current user's role in the organization."""
+    permissions: list[Permission]
+    """What the current user's role allows in the organization (empty without a membership). A
+    connection may do only what both this and its scopes allow. Clients use it to show only
+    the actions that will succeed; the API enforces it either way.
+    """
+    grantable_scopes: list[ApiKeyScope]
+    """API key scopes the current user may put on keys, new or edited: those whose permissions
+    their role holds.
+    """
+    deleted_at: NullableTimestamp
+    """When it was scheduled for deletion; null unless it is."""
+    purge_after: NullableTimestamp
+    """When a scheduled deletion becomes permanent; null otherwise."""
+    created_at: Timestamp
+    updated_at: Timestamp
+
+
+class OrganizationList(NoheadModel):
+    data: list[Organization]
+    meta: ListMeta
+
+
 class Project(NoheadModel):
     id: str
     object: str
@@ -39,7 +69,7 @@ class Project(NoheadModel):
     name: str
     slug: str
     deleted_at: NullableTimestamp
-    """When it was scheduled for deletion (`DELETE /v1/projects/{id}`); null unless it is."""
+    """When it was scheduled for deletion; null unless it is."""
     purge_after: NullableTimestamp
     """When a scheduled deletion becomes permanent; null otherwise."""
     created_at: Timestamp
@@ -1616,6 +1646,7 @@ class Error(NoheadModel):
 RequestId: TypeAlias = str
 Timestamp: TypeAlias = datetime
 NullableTimestamp: TypeAlias = datetime | None
+Permission: TypeAlias = str
 RecordFilterValue: TypeAlias = str | RecordFilterValueObject
 FieldType: TypeAlias = str
 Field: TypeAlias = Annotated[

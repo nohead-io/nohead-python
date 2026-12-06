@@ -4,7 +4,7 @@ from typing import Literal
 
 from ..._base import one_or_in
 from ..._pagination import AsyncPaginator
-from ...models import AuditEvent, Principal
+from ...models import AuditEvent, Organization, Principal, Project
 from ...models import FeatureFlags as FeatureFlagValues
 from ...models import Health as HealthStatus
 from ...types import AuditEventFilter
@@ -37,6 +37,48 @@ class AsyncAuditEvents(AsyncResource):
         )
 
 
+class AsyncProjects(AsyncResource):
+    """The projects a connection covers. Needs a connection's access token: an API key
+    has one project, and the API refuses it."""
+
+    def list(
+        self,
+        *,
+        organization_id: str | None = None,
+        deleted: bool | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+    ) -> AsyncPaginator[Project]:
+        """`organization_id` lists one organization's; `deleted=True` lists deleted
+        projects instead (restorable until their `purge_after`)."""
+        return self._client.paginate(
+            "projects_list",
+            item=Project,
+            query={
+                "filter": {"organization_id": organization_id, "deleted": deleted},
+                "limit": limit,
+                "cursor": cursor,
+            },
+        )
+
+
+class AsyncOrganizations(AsyncResource):
+    """The organizations of the projects a connection covers, each with the person's
+    `role` and the `permissions` it gives. Needs a connection's access token: an API
+    key has one project, and the API refuses it."""
+
+    def list(
+        self, *, deleted: bool | None = None, limit: int | None = None, cursor: str | None = None
+    ) -> AsyncPaginator[Organization]:
+        """`deleted=True` lists deleted organizations instead (restorable until their
+        `purge_after`)."""
+        return self._client.paginate(
+            "organizations_list",
+            item=Organization,
+            query={"filter": {"deleted": deleted}, "limit": limit, "cursor": cursor},
+        )
+
+
 class AsyncFeatureFlags(AsyncResource):
     async def list(self) -> FeatureFlagValues:
         """Flags evaluated for the key's project."""
@@ -45,7 +87,8 @@ class AsyncFeatureFlags(AsyncResource):
 
 class AsyncMe(AsyncResource):
     async def get(self) -> Principal:
-        """The API key: its project, scopes, `published_only` and expiry."""
+        """The caller: an API key, with its project, scopes, `published_only` and expiry,
+        or the person a connection's token acts for."""
         return await self._client.request("me_get", cast=Principal)
 
 
