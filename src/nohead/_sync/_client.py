@@ -55,6 +55,14 @@ class APIClient:
         at the same time share one lookup."""
         return self._project.get(self._look_up_project)
 
+    def api_key(self) -> str:
+        """The key, from the api_key function when given one, which may raise."""
+        key = self.settings.api_key
+        if isinstance(key, str):
+            return key
+        key = key()
+        return _base.checked_key(key)
+
     def _look_up_project(self) -> str:
         me = self.request("me_get", cast=Principal)
         if me.api_key is None:
@@ -132,6 +140,7 @@ class APIClient:
         headers = _base.headers(
             settings,
             method,
+            api_key=self.api_key(),
             has_body=body is not None,
             idempotency_key=idempotency_key,
             change_note=change_note,

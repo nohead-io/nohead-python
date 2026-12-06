@@ -16,7 +16,16 @@ import pytest
 from nohead import AsyncNohead, Nohead, NoheadError, __version__
 from nohead._async._client import AsyncAPIClient
 
-from .conftest import LAST_PAGE, Make, json_response, make_sync, raw, record, resolve
+from .conftest import (
+    LAST_PAGE,
+    Make,
+    json_response,
+    make_async,
+    make_sync,
+    raw,
+    record,
+    resolve,
+)
 
 
 def test_needs_an_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -129,6 +138,52 @@ async def test_lists_a_connections_projects_and_organizations_without_one(make: 
     await resolve(nohead.projects.list())
     await resolve(nohead.organizations.list())
     assert [c.url.path for c in calls.calls] == ["/v1/projects", "/v1/organizations"]
+
+
+async def test_asks_an_api_key_function_for_the_current_key_before_each_request(
+    make: Make,
+) -> None:
+    keys = iter(["token_1", "token_2"])
+    nohead, calls = make([json_response(200, record("rec_1"))] * 2, api_key=lambda: next(keys))
+    await resolve(nohead.records.get("rec_1"))
+    await resolve(nohead.with_options(timeout=5).records.get("rec_1"))
+    assert [c.headers["authorization"] for c in calls.calls] == [
+        "Bearer token_1",
+        "Bearer token_2",
+    ]
+
+
+async def test_an_async_client_awaits_an_async_api_key_function() -> None:
+    async def key() -> str:
+        return "token_1"
+
+    nohead, calls = make_async([json_response(200, record("rec_1"))], api_key=key)
+    await nohead.records.get("rec_1")
+    assert calls.calls[0].headers["authorization"] == "Bearer token_1"
+
+
+def test_a_sync_client_names_an_async_api_key_function() -> None:
+    async def key() -> str:
+        return "token_1"
+
+    nohead, calls = make_sync([], api_key=key)
+    with pytest.raises(NoheadError, match="needs AsyncNohead"):
+        nohead.records.get("rec_1")
+    assert calls.calls == []
+
+
+def refused() -> str:
+    raise RuntimeError("refresh refused")
+
+
+@pytest.mark.parametrize(("api_key", "error"), [(refused, RuntimeError), (lambda: "", NoheadError)])
+async def test_sends_nothing_when_the_api_key_function_fails(
+    make: Make, api_key: Any, error: type[Exception]
+) -> None:
+    nohead, calls = make([], api_key=api_key)
+    with pytest.raises(error):
+        await resolve(nohead.records.get("rec_1"))
+    assert calls.calls == []
 
 
 def test_with_options_shares_the_connection() -> None:

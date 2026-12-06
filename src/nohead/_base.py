@@ -84,9 +84,15 @@ def first_warning(key: str) -> bool:
         return True
 
 
+ApiKey = str | Callable[[], str]
+"""A key, or a function that returns the current one, called before each request."""
+AsyncApiKey = str | Callable[[], str | Awaitable[str]]
+"""A key, or a function, which may be async, that returns the current one."""
+
+
 @dataclass(frozen=True)
 class Settings:
-    api_key: str
+    api_key: AsyncApiKey
     base_url: str
     project_id: str | None
     max_retries: int
@@ -99,7 +105,7 @@ class Settings:
 
 def settings(
     *,
-    api_key: str | None,
+    api_key: AsyncApiKey | None,
     base_url: str | None,
     project_id: str | None,
     max_retries: int,
@@ -247,10 +253,21 @@ def merge_headers(*layers: Mapping[str, str]) -> dict[str, str]:
     return dict(merged.values())
 
 
+def checked_key(key: object) -> str:
+    """What the api_key function returned, if it is a key."""
+    if inspect.iscoroutine(key):
+        key.close()
+        raise NoheadError("An async api_key function needs AsyncNohead")
+    if not isinstance(key, str) or not key:
+        raise NoheadError("The api_key function returned no key")
+    return key
+
+
 def headers(
     settings: Settings,
     method: str,
     *,
+    api_key: str,
     has_body: bool,
     idempotency_key: str | None,
     change_note: str | None,
@@ -258,7 +275,7 @@ def headers(
 ) -> dict[str, str]:
     defaults = {
         "Accept": "application/json",
-        "Authorization": f"Bearer {settings.api_key}",
+        "Authorization": f"Bearer {api_key}",
         "Nohead-Client": f"sdk-python/{__version__}",
         "User-Agent": USER_AGENT,
     }

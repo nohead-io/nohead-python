@@ -57,7 +57,7 @@ nohead = Nohead(
 
 | Option | Default | |
 |---|---|---|
-| `api_key` | `NOHEAD_API_KEY` | A project API key (`nohead_sk_...`, or `nohead_pk_...` when published-only), or a connection's access token. Required. |
+| `api_key` | `NOHEAD_API_KEY` | A project API key (`nohead_sk_...`, or `nohead_pk_...` when published-only), or a connection's access token, or a function returning it. Required. |
 | `base_url` | `NOHEAD_API_URL`, else `https://api.nohead.io` | The API's address. The CLI reads the same variable, so one environment points both at the same API. |
 | `project_id` | the key's project | Looked up once with `GET /v1/me` when omitted (calls made at the same time share the lookup). Given, it's sent as `Nohead-Project`, which a connection needs. |
 | `max_retries` | `2` | See [retries](#retries-and-idempotency). |
@@ -82,7 +82,11 @@ for project in nohead.projects.list():
 website = Nohead(api_key=access_token, project_id="prj_...")
 ```
 
-An access token lasts an hour. To keep a client, give it an `http_client` whose auth sends the current token, refreshed by your OAuth library, in the `Authorization` header.
+An access token lasts an hour. To keep a client, give it a function that returns the current token, refreshed by your OAuth library: the client calls it before each request, and requests made at the same time call it together, so it should share one refresh: a refresh token works only once. `AsyncNohead` also takes an async function.
+
+```python
+nohead = Nohead(api_key=lambda: oauth.access_token())
+```
 
 Close the client when you're done with it, or use it as a context manager: `with Nohead() as nohead: ...`.
 
