@@ -962,6 +962,10 @@ class Record(NoheadModel):
     purge_after: NullableTimestamp
     """When a soft-deleted record is removed for good, unless restored first."""
     data: RecordData
+    editor_url: str
+    """The record's page in the web editor. Give it to a person who should see or change the
+    record there.
+    """
     expanded: dict[str, Record | Asset | list[Record | Asset] | None] | None = None
     """Only with `expand`: what each requested relation, asset or rich text field points at,
     keyed by field key: records for relation fields, assets for asset fields. A single value
