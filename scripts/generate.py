@@ -8,7 +8,8 @@
 - src/nohead/params.py: TypedDicts of the request bodies, for type checkers.
   Enums are Literals here: what the SDK sends should be checked.
 - src/nohead/_generated/operations.py: the method and path of every
-  operation an API key can call, and those that take `rich_text`.
+  operation (the published contract has what an API key or a connection can
+  call), and those that take `rich_text`.
 
 Run with `uv run python scripts/generate.py` after updating openapi.json.
 """
@@ -336,15 +337,12 @@ def closure(names: set[str]) -> set[str]:
     return seen
 
 
-def api_key_operations() -> list[tuple[str, str, str, Schema]]:
+def all_operations() -> list[tuple[str, str, str, Schema]]:
     found = []
     for path, item in SPEC["paths"].items():
         for method in METHODS:
             operation = item.get(method)
             if not operation:
-                continue
-            security = operation.get("security", SPEC["security"])
-            if security and not any("apiKey" in s for s in security):
                 continue
             found.append((operation["operationId"], method.upper(), path, operation))
     return sorted(found)
@@ -361,7 +359,7 @@ def takes_query(path: str, operation: Schema, name: str) -> bool:
 
 
 def main() -> None:
-    operations = api_key_operations()
+    operations = all_operations()
 
     # Models: every schema (responses can contain any of them).
     models = Generator("model", set(SCHEMAS))
@@ -382,7 +380,7 @@ def main() -> None:
         )
     )
 
-    # Params: the request bodies of API-key operations and what they use.
+    # Params: the request bodies of the operations and what they use.
     bodies: set[str] = set()
     for _, _, _, operation in operations:
         body = operation.get("requestBody", {}).get("content", {}).get("application/json", {})
@@ -407,7 +405,7 @@ def main() -> None:
         if takes_query(path, operation, "rich_text")
     )
     (ROOT / "src/nohead/_generated/operations.py").write_text(
-        f'{HEADER}"""Every operation an API key can call: (method, path)."""\n\n'
+        f'{HEADER}"""Every operation: (method, path)."""\n\n'
         f"OPERATIONS: dict[str, tuple[str, str]] = {{\n{table}}}\n\n"
         "RICH_TEXT: frozenset[str] = frozenset({\n"
         f"{rich_text}}})\n"

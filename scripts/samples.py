@@ -1,5 +1,5 @@
-"""Writes samples.json: for each API-key operation, a Python code sample that calls
-it, from the calls in tests/calls.py (which the contract test checks against the
+"""Writes samples.json: for each operation, a Python code sample that calls it,
+from the calls in tests/calls.py (which the contract test checks against the
 contract). The docs repository's daily samples workflow pulls them into the API
 reference (x-codeSamples).
 
@@ -27,6 +27,17 @@ from tests.calls import every_call, mock_reply  # noqa: E402
 from tests.conftest import make_sync  # noqa: E402
 
 HEADER = "from nohead import Nohead\n\nnohead = Nohead()\n\n"
+# Operations an API key can't call are a connection's: its access token, from
+# signing the person in with OAuth, takes the key's place.
+CONNECTION_HEADER = "from nohead import Nohead\n\nnohead = Nohead(api_key=access_token)\n\n"
+CONNECTION_ONLY = {
+    operation["operationId"]
+    for item in json.loads((ROOT / "openapi.json").read_text())["paths"].values()
+    for operation in item.values()
+    if isinstance(operation, dict)
+    and operation.get("security")
+    and not any("apiKey" in s for s in operation["security"])
+}
 # What a list's items are called in the loop, by operation.
 ITEMS = {
     "record_revisions": "revision",
@@ -106,7 +117,8 @@ def main() -> None:
             statement = f"for {name} in {expression}:\n    print({name})\n"
         else:
             statement = f"result = {expression}\n"
-        samples.setdefault(op, formatted(HEADER + statement))
+        header = CONNECTION_HEADER if op in CONNECTION_ONLY else HEADER
+        samples.setdefault(op, formatted(header + statement))
     path = ROOT / "samples.json"
     path.write_text(json.dumps(dict(sorted(samples.items())), indent=2) + "\n")
     print(f"samples.json: {len(samples)} operations")

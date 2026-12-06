@@ -113,8 +113,22 @@ async def test_looks_up_the_project_once(make: Make) -> None:
 def test_without_a_project_key() -> None:
     me = json_response(200, {"object": "principal", "type": "user", "user": None, "api_key": None})
     nohead, _ = make_sync([me], project_id=None)
-    with pytest.raises(NoheadError, match="not a project API key"):
+    with pytest.raises(NoheadError, match="not a project API key: pass project_id"):
         nohead.collections.list()
+
+
+async def test_names_the_project_it_is_given_as_a_connection_needs(make: Make) -> None:
+    nohead, calls = make([LAST_PAGE], project_id="prj_7")
+    await resolve(nohead.records.list("posts"))
+    await resolve(nohead.with_options(timeout=5).collections.list())
+    assert [c.headers.get("nohead-project") for c in calls.calls] == ["prj_7", "prj_7"]
+
+
+async def test_lists_a_connections_projects_and_organizations_without_one(make: Make) -> None:
+    nohead, calls = make([LAST_PAGE], api_key="access_token", project_id=None)
+    await resolve(nohead.projects.list())
+    await resolve(nohead.organizations.list())
+    assert [c.url.path for c in calls.calls] == ["/v1/projects", "/v1/organizations"]
 
 
 def test_with_options_shares_the_connection() -> None:

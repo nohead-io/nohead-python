@@ -1,6 +1,6 @@
-"""One call per API-key operation, with arguments as the docs should show them. The
-contract test runs every call against the contract, and scripts/samples.py turns each
-into the API reference's code sample for the operation it calls (samples.json)."""
+"""One call per operation, with arguments as the docs should show them. The contract
+test runs every call against the contract, and scripts/samples.py turns each into the
+API reference's code sample for the operation it calls (samples.json)."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def example_reply(route: Route, request: httpx.Request, variant: int = 0) -> Any
 
 
 def every_call(nohead: Any) -> list[Callable[[], Any]]:
-    """One call per API-key operation, with arguments as the docs should show them."""
+    """One call per operation, with arguments as the docs should show them."""
     return [
         lambda: nohead.records.list(
             "posts",
@@ -142,4 +142,6 @@ def every_call(nohead: Any) -> list[Callable[[], Any]]:
         lambda: nohead.feature_flags.list(),
         lambda: nohead.me.get(),
         lambda: nohead.health.check(),
+        lambda: nohead.projects.list(organization_id="org_01J9ZQ3F8X"),
+        lambda: nohead.organizations.list(),
     ]

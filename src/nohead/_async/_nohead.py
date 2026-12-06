@@ -15,7 +15,14 @@ from ..types import RetryEvent, RichText, SearchFilter
 from ._client import AsyncAPIClient
 from .resources.assets import AsyncAssets
 from .resources.drafts import AsyncDrafts
-from .resources.other import AsyncAuditEvents, AsyncFeatureFlags, AsyncHealth, AsyncMe
+from .resources.other import (
+    AsyncAuditEvents,
+    AsyncFeatureFlags,
+    AsyncHealth,
+    AsyncMe,
+    AsyncOrganizations,
+    AsyncProjects,
+)
 from .resources.records import AsyncRecords, AsyncRevisionsById
 from .resources.schema import AsyncCollections, AsyncFields, AsyncMigrations
 from .resources.webhooks import AsyncWebhooks
@@ -41,6 +48,8 @@ class AsyncNohead:
     feature_flags: AsyncFeatureFlags
     me: AsyncMe
     health: AsyncHealth
+    projects: AsyncProjects
+    organizations: AsyncOrganizations
 
     def __init__(
         self,
@@ -59,7 +68,8 @@ class AsyncNohead:
         """
         Args:
             api_key: A project API key (`nohead_sk_...`, or `nohead_pk_...` when
-                published-only). Defaults to NOHEAD_API_KEY.
+                published-only), or a connection's access token. Defaults to
+                NOHEAD_API_KEY.
             base_url: The API's address, an http or https URL. Defaults to
                 NOHEAD_API_URL, as the CLI reads it, then https://api.nohead.io.
             project_id: The key's project. Looked up once with GET /v1/me when omitted.
@@ -104,6 +114,8 @@ class AsyncNohead:
         self.feature_flags = AsyncFeatureFlags(client)
         self.me = AsyncMe(client)
         self.health = AsyncHealth(client)
+        self.projects = AsyncProjects(client)
+        self.organizations = AsyncOrganizations(client)
 
     def with_options(
         self,

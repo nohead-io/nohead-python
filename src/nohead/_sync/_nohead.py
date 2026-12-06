@@ -16,7 +16,14 @@ from ..types import RetryEvent, RichText, SearchFilter
 from ._client import APIClient
 from .resources.assets import Assets
 from .resources.drafts import Drafts
-from .resources.other import AuditEvents, FeatureFlags, Health, Me
+from .resources.other import (
+    AuditEvents,
+    FeatureFlags,
+    Health,
+    Me,
+    Organizations,
+    Projects,
+)
 from .resources.records import Records, RevisionsById
 from .resources.schema import Collections, Fields, Migrations
 from .resources.webhooks import Webhooks
@@ -42,6 +49,8 @@ class Nohead:
     feature_flags: FeatureFlags
     me: Me
     health: Health
+    projects: Projects
+    organizations: Organizations
 
     def __init__(
         self,
@@ -60,7 +69,8 @@ class Nohead:
         """
         Args:
             api_key: A project API key (`nohead_sk_...`, or `nohead_pk_...` when
-                published-only). Defaults to NOHEAD_API_KEY.
+                published-only), or a connection's access token. Defaults to
+                NOHEAD_API_KEY.
             base_url: The API's address, an http or https URL. Defaults to
                 NOHEAD_API_URL, as the CLI reads it, then https://api.nohead.io.
             project_id: The key's project. Looked up once with GET /v1/me when omitted.
@@ -105,6 +115,8 @@ class Nohead:
         self.feature_flags = FeatureFlags(client)
         self.me = Me(client)
         self.health = Health(client)
+        self.projects = Projects(client)
+        self.organizations = Organizations(client)
 
     def with_options(
         self,

@@ -41,6 +41,8 @@
   "migrations_create": "from nohead import Nohead\n\nnohead = Nohead()\n\nresult = nohead.migrations.create(\n    \"posts\", field_id=\"fld_01J9ZQ3F8X\", type=\"long_text\", dry_run=True\n)\n",
   "migrations_get": "from nohead import Nohead\n\nnohead = Nohead()\n\nresult = nohead.migrations.get(\"mig_01J9ZQ3F8X\")\n",
   "migrations_list": "from nohead import Nohead\n\nnohead = Nohead()\n\nfor migration in nohead.migrations.list(\"posts\"):\n    print(migration)\n",
+  "organizations_list": "from nohead import Nohead\n\nnohead = Nohead(api_key=access_token)\n\nfor organization in nohead.organizations.list():\n    print(organization)\n",
+  "projects_list": "from nohead import Nohead\n\nnohead = Nohead(api_key=access_token)\n\nfor project in nohead.projects.list(organization_id=\"org_01J9ZQ3F8X\"):\n    print(project)\n",
   "projects_search": "from nohead import Nohead\n\nnohead = Nohead()\n\nfor record in nohead.search(\n    \"hello\", collections=[\"posts\"], filter={\"published_at\": {\"exists\": True}}\n):\n    print(record)\n",
   "record_drafts_list": "from nohead import Nohead\n\nnohead = Nohead()\n\nfor draft in nohead.records.drafts(\"rec_01J9ZQ3F8X\"):\n    print(draft)\n",
   "record_revisions_get": "from nohead import Nohead\n\nnohead = Nohead()\n\nresult = nohead.records.revisions.get(\"rec_01J9ZQ3F8X\", 1)\n",
