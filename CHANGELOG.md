@@ -5,7 +5,7 @@ Changes to the `nohead` package that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
-## Unreleased
+## 0.29.0
 
 - `api_key` takes a function that returns the key, called before each
   request, and `AsyncNohead` an async one too: a connection's client keeps
