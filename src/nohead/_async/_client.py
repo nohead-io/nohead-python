@@ -8,6 +8,7 @@ the async code and run `uv run python scripts/unasync.py`.
 from __future__ import annotations
 
 import asyncio
+import inspect
 from collections.abc import Mapping
 from typing import Any, TypeVar
 
@@ -53,6 +54,15 @@ class AsyncAPIClient:
         """The API key's project, from `GET /v1/me` the first time: calls that need it
         at the same time share one lookup."""
         return await self._project.get(self._look_up_project)
+
+    async def api_key(self) -> str:
+        """The key, from the api_key function when given one, which may raise."""
+        key = self.settings.api_key
+        if isinstance(key, str):
+            return key
+        key = key()
+        key = await key if inspect.isawaitable(key) else key  # unasync: drop
+        return _base.checked_key(key)
 
     async def _look_up_project(self) -> str:
         me = await self.request("me_get", cast=Principal)
@@ -131,6 +141,7 @@ class AsyncAPIClient:
         headers = _base.headers(
             settings,
             method,
+            api_key=await self.api_key(),
             has_body=body is not None,
             idempotency_key=idempotency_key,
             change_note=change_note,

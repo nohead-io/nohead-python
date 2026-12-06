@@ -55,7 +55,7 @@ class Nohead:
     def __init__(
         self,
         *,
-        api_key: str | None = None,
+        api_key: _base.ApiKey | None = None,
         base_url: str | None = None,
         project_id: str | None = None,
         max_retries: int = 2,
@@ -69,8 +69,9 @@ class Nohead:
         """
         Args:
             api_key: A project API key (`nohead_sk_...`, or `nohead_pk_...` when
-                published-only), or a connection's access token. Defaults to
-                NOHEAD_API_KEY.
+                published-only), or a connection's access token. A function
+                returning it is called before each request, for a token
+                that's refreshed. Defaults to NOHEAD_API_KEY.
             base_url: The API's address, an http or https URL. Defaults to
                 NOHEAD_API_URL, as the CLI reads it, then https://api.nohead.io.
             project_id: The key's project. Looked up once with GET /v1/me when omitted.

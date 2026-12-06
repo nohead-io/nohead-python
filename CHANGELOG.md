@@ -5,6 +5,13 @@ Changes to the `nohead` package that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## Unreleased
+
+- `api_key` takes a function that returns the key, called before each
+  request, and `AsyncNohead` an async one too: a connection's client keeps
+  working as its OAuth library refreshes the access token. What the function
+  raises, the call raises.
+
 ## 0.28.0
 
 - `projects.list()` and `organizations.list()` list the projects a connection
