@@ -68,7 +68,8 @@ def image_url(
     point); `options` are any other processing options, as written in a URL
     (`["bl:2"]`): imgproxy's open-source ones (Pro's are refused). Empty options
     count as unset. A URL that already has options (one `image_url` made) gets
-    these in their place."""
+    these in place of all of them; a format it names stays unless `format` is
+    given."""
     if isinstance(image, str):
         base: object = image
     elif isinstance(image, Mapping):
@@ -115,7 +116,9 @@ def _without_options(prefix: str) -> str:
     """What comes before `/plain/` in an image URL, without the options a
     rendition's URL has there. An option has a colon (`rs:fit:800:0`); the host
     may too, for its port."""
-    path = prefix.find("/", prefix.find("//") + 2)
+    # After the host, or from the start of a relative URL.
+    host = prefix.find("//")
+    path = 0 if host < 0 else prefix.find("/", host + 2)
     if path < 0:
         return prefix
     kept = [segment for segment in prefix[path:].split("/") if ":" not in segment]

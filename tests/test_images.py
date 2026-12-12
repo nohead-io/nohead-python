@@ -41,6 +41,8 @@ def test_replaces_the_options_of_a_url_it_made_rather_than_adding_to_them() -> N
     made = image_url(BASE, width=800, height=600, quality=80)
     assert image_url(made, width=400) == at("rs:fit:400:0")
     assert image_url(made) == BASE
+    assert image_url(made + "@webp", width=400) == at("rs:fit:400:0") + "@webp"
+    assert image_url("/rs:fit:800:0/plain/0000/0000", width=400) == "/rs:fit:400:0/plain/0000/0000"
     # A port in the host isn't an option.
     assert (
         image_url("http://localhost:3002/rs:fit:800:0/plain/0000/0000", width=400)

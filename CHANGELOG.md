@@ -8,9 +8,10 @@ section is its GitHub release's notes.
 ## Unreleased
 
 - `image_url` given a URL that already has options, such as one it made,
-  puts the new options in their place. It used to add them beside the old
-  ones, which made a different image: `image_url(made, width=400)` kept
-  `made`'s size as well.
+  puts the new options in place of all of them. It used to add them beside
+  the old ones, so `image_url(made, width=400)` kept `made`'s other options
+  (its quality or `dpr`, say) and made a different image. A format the URL
+  names still stays unless `format` is given.
 - Audit events' `resource` carries `title`: for a record's events and its
   drafts', the record's title as it is now; null for other resources, and
   without `records:read`.
