@@ -37,6 +37,19 @@ def test_writes_the_options_before_the_source_and_the_format_after_it() -> None:
     assert image_url(BASE + "@png", format="avif") == BASE + "@avif"
 
 
+def test_replaces_the_options_of_a_url_it_made_rather_than_adding_to_them() -> None:
+    made = image_url(BASE, width=800, height=600, quality=80)
+    assert image_url(made, width=400) == at("rs:fit:400:0")
+    assert image_url(made) == BASE
+    assert image_url(made + "@webp", width=400) == at("rs:fit:400:0") + "@webp"
+    assert image_url("/rs:fit:800:0/plain/0000/0000", width=400) == "/rs:fit:400:0/plain/0000/0000"
+    # A port in the host isn't an option.
+    assert (
+        image_url("http://localhost:3002/rs:fit:800:0/plain/0000/0000", width=400)
+        == "http://localhost:3002/rs:fit:400:0/plain/0000/0000"
+    )
+
+
 def test_writes_numbers_as_the_other_sdks_do() -> None:
     url = image_url(BASE, width=800.0, height=600.0, dpr=2.0, quality=80.0)
     assert url == at("rs:fit:800:600/dpr:2/q:80")
