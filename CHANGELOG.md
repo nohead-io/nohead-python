@@ -7,6 +7,10 @@ section is its GitHub release's notes.
 
 ## Unreleased
 
+- `image_url` given a URL that already has options, such as one it made,
+  puts the new options in their place. It used to add them beside the old
+  ones, which made a different image: `image_url(made, width=400)` kept
+  `made`'s size as well.
 - Audit events' `resource` carries `title`: for a record's events and its
   drafts', the record's title as it is now; null for other resources, and
   without `records:read`.

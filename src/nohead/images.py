@@ -67,7 +67,8 @@ def image_url(
     `gravity` is what a crop keeps (`sm` for smart, `fp:0.5:0.3` for a focal
     point); `options` are any other processing options, as written in a URL
     (`["bl:2"]`): imgproxy's open-source ones (Pro's are refused). Empty options
-    count as unset."""
+    count as unset. A URL that already has options (one `image_url` made) gets
+    these in their place."""
     if isinstance(image, str):
         base: object = image
     elif isinstance(image, Mapping):
@@ -107,7 +108,18 @@ def image_url(
     source = base[at:]
     if format:
         source = f"{re.sub(r'@[a-z]+$', '', source)}@{format}"
-    return base[:at] + "".join(f"/{segment}" for segment in segments) + source
+    return _without_options(base[:at]) + "".join(f"/{segment}" for segment in segments) + source
+
+
+def _without_options(prefix: str) -> str:
+    """What comes before `/plain/` in an image URL, without the options a
+    rendition's URL has there. An option has a colon (`rs:fit:800:0`); the host
+    may too, for its port."""
+    path = prefix.find("/", prefix.find("//") + 2)
+    if path < 0:
+        return prefix
+    kept = [segment for segment in prefix[path:].split("/") if ":" not in segment]
+    return prefix[:path] + "/".join(kept)
 
 
 def _number(value: float) -> str:
