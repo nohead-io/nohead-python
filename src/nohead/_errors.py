@@ -24,7 +24,6 @@ class APIError(NoheadError):
     type: str | None
     """The error `type`, e.g. `validation_error`; None if the body had none."""
     message: str
-    """The API's own text. `str(error)` adds the status, type and request ID."""
     request_id: str | None
     """The request's ID (`req_...`), for support requests and logs."""
     details: list[ErrorDetail]
@@ -52,11 +51,6 @@ class APIError(NoheadError):
         self.headers = headers
         self.body = body
         super().__init__(self.message)
-
-    @property
-    def api_message(self) -> str:
-        """The API's own text: `message`, under the name the other SDKs use."""
-        return self.message
 
     def __str__(self) -> str:
         suffix = f" (request {self.request_id})" if self.request_id else ""

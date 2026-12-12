@@ -217,7 +217,7 @@ nohead.records.list(
 
 ## Errors
 
-Every exception is a `NoheadError`. API errors are `APIError`s with `status`, `type`, `message` (the API's own text, also `api_message`), `request_id`, `details` and `headers`, in a class per type; `str(error)` names the status, type and request ID:
+Every exception is a `NoheadError`. API errors are `APIError`s with `status`, `type`, `message`, `request_id`, `details` and `headers`, in a class per type:
 
 | Class | Status |
 |---|---|
