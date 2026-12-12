@@ -39,7 +39,6 @@ def convert(source: str) -> str:
     text = re.sub(r"^.*# unasync: drop\n", "", source, flags=re.M)
     text = re.sub(r"\bawait\s+", "", text)
     text = re.sub(r"\basync\s+(def|for|with)\b", r"\1", text)
-    text = re.sub(r"\basync with\b", "with", text)
 
     def name(match: re.Match[str]) -> str:
         word = match.group(0)
