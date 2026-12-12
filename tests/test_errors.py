@@ -63,6 +63,7 @@ async def test_maps_types_to_classes(make: Make, error_type: str) -> None:
     assert error.headers["x-a"] == "b"
     assert (error.status, error.type, error.request_id) == (status, error_type, "req_1")
     assert str(error) == f"{status} {error_type}: {error_type} message (request req_1)"
+    assert error.api_message == error.message == f"{error_type} message"
 
 
 async def test_details(make: Make) -> None:

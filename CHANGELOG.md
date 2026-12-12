@@ -7,6 +7,8 @@ section is its GitHub release's notes.
 
 ## Unreleased
 
+- `APIError.api_message`: the API's own text, the same as `message`, under
+  the name the TypeScript and Ruby SDKs use.
 - Audit events' `resource` carries `title`: for a record's events and its
   drafts', the record's title as it is now; null for other resources, and
   without `records:read`.
