@@ -5,7 +5,7 @@ Changes to the `nohead` package that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
-## Unreleased
+## 0.30.0
 
 - `image_url` given a URL that already has options, such as one it made,
   puts the new options in place of all of them. It used to add them beside

@@ -1,6 +1,6 @@
 [project]
 name = "nohead"
-version = "0.29.0"
+version = "0.30.0"
 description = "Official Python SDK for the Nohead API"
 readme = "README.md"
 license = "MIT"
