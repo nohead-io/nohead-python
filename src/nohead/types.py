@@ -51,8 +51,18 @@ class TimeRange(TypedDict, total=False):
 class RevisionFilter(TypedDict, total=False):
     """Filters of `records.revisions.list`, combined with AND."""
 
-    operation: str
-    """What made the revision: `create`, `update`, `publish`, `merge` (a draft's changes)..."""
+    operation: Literal[
+        "create",
+        "update",
+        "publish",
+        "unpublish",
+        "delete",
+        "restore",
+        "revert",
+        "migrate",
+        "merge",
+    ]
+    """What made the revision; `merge` is a draft's changes."""
     actor_id: str
     """A user (`usr_...`) or API key (`key_...`)."""
     created_at: TimeRange
