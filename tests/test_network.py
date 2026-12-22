@@ -24,8 +24,8 @@ from nohead import APIConnectionError, APIError, APITimeoutError, AsyncNohead, N
 from .conftest import record, resolve
 from .spec import example_of
 
-TIMEOUT = 0.25
-"""The clients' timeout here, in seconds: short, so the tests are fast."""
+TRICKLE = 0.25
+"""The timeout, in seconds, of the test whose response keeps arriving past it."""
 
 SHORT = 0.15
 """The timeout of the test that waits it out."""
@@ -139,7 +139,7 @@ async def connect(request: pytest.FixtureRequest, server: LocalServer) -> AsyncI
             "api_key": "nohead_sk_test",
             "base_url": server.url,
             "project_id": "prj_1",
-            "timeout": TIMEOUT,
+            "timeout": 5,  # room for a busy machine; the tests about timeouts pass their own
             **options,
         }
         if request.param == "sync":
@@ -240,11 +240,11 @@ async def test_the_timeout_is_for_no_progress_not_the_whole_response(
 ) -> None:
     # 8 gaps of 0.07 s: over twice the timeout in all, each well within it.
     server.routes = {("GET", "/v1/records/rec_1"): trickle(9, 0.07)}
-    nohead = connect(max_retries=0)
+    nohead = connect(max_retries=0, timeout=TRICKLE)
     started = time.monotonic()
     got = await resolve(nohead.records.get("rec_1"))
     assert got.data == {"title": "Slow"}
-    assert time.monotonic() - started > 2 * TIMEOUT
+    assert time.monotonic() - started > 2 * TRICKLE
 
 
 async def test_times_out_when_the_response_stalls(server: LocalServer, connect: Connect) -> None:

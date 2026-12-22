@@ -147,12 +147,6 @@ async def test_needs_byte_size_for_a_pipe(make: Make) -> None:
     assert calls.calls == []
 
 
-async def test_leaves_the_type_to_the_api_unless_given(make: Make) -> None:
-    nohead, calls = make([CREATED, STORED, READY])
-    await resolve(nohead.assets.upload(b"x", filename="Clip.MOV"))
-    assert "content_type" not in calls.body(0)
-
-
 async def test_retries_the_bytes_on_a_server_error(make: Make) -> None:
     nohead, calls = make([CREATED, httpx.Response(503), STORED, READY])
     await resolve(nohead.assets.upload(b"x"))

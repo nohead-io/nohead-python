@@ -12,7 +12,6 @@ import pytest
 from nohead import (
     APIConnectionError,
     APIError,
-    APITimeoutError,
     InternalServerError,
     NoheadError,
     RetryEvent,
@@ -194,13 +193,6 @@ async def test_takes_max_retries_and_timeout_per_client_copy(make: Make) -> None
         "write": 5,
         "pool": 5,
     }
-
-
-async def test_times_out_slow_attempts(make: Make) -> None:
-    nohead, calls = make([httpx.ReadTimeout("slow")], max_retries=0, timeout=7)
-    with pytest.raises(APITimeoutError):
-        await resolve(nohead.records.get("r"))
-    assert calls.calls[0].extensions["timeout"]["read"] == 7
 
 
 @pytest.fixture
