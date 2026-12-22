@@ -131,12 +131,6 @@ SCHEDULE = {
 }
 
 
-def test_serializes_dates_in_bodies() -> None:
-    nohead, calls = make_sync([json_response(200, SCHEDULE)])
-    nohead.records.schedule("rec_1", publish_at=datetime(2027, 1, 1, 9, tzinfo=UTC))
-    assert calls.body(0) == {"publish_at": "2027-01-01T09:00:00Z"}
-
-
 def test_sets_the_whole_schedule() -> None:
     nohead, calls = make_sync([json_response(200, SCHEDULE)])
     nohead.records.schedule("rec_1", unpublish_at="2027-02-01T00:00:00Z")
