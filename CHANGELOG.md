@@ -5,6 +5,11 @@ Changes to the `nohead` package that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## 0.31.0
+
+No changes in this SDK: the SDKs keep one version, and this release makes the
+TypeScript SDK work in React Native apps.
+
 ## 0.30.0
 
 - `image_url` given a URL that already has options, such as one it made,
