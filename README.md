@@ -133,7 +133,7 @@ if isinstance(agent, Record) and agent.expanded:
 photos = expanded["photos"]  # a list of Assets
 ```
 
-A single relation or asset is `None` when what it points at is gone, or, for a published-only key, unpublished; a list leaves those out. A rich text field expands to the assets its images show.
+A single relation or asset is `None` when what it points at is gone, or, for a published-only key, unpublished; a list leaves those out. A rich text field expands to the images and videos it shows.
 
 **Upserts.** With `upsert_on`, the key of a `unique` field, `create` updates the record holding that value instead, if one exists, so a content sync can run again without duplicates: `nohead.records.create("products", data={"sku": "TEE-01", "title": "Tee"}, upsert_on="sku")`.
 
@@ -174,7 +174,7 @@ nohead.records.get(post.id, rich_text="markdown")  # a call's own wins
 nohead.records.get(post.id, rich_text="text").data["body"][:160]  # an excerpt
 ```
 
-The field's value is then a string, in records embedded with `expand` too, and so are the `before` and `after` of a `diff` or a revert preview's `changes`. Revisions and webhooks keep documents. `"text"` is plain text: each block, list item and table cell on a line of its own, without markup or images (alt text too), the text a field's `min_length` and `max_length` count. A string you write is read as Markdown, so write back Markdown or the document, never the HTML or the text.
+The field's value is then a string, in records embedded with `expand` too, and so are the `before` and `after` of a `diff` or a revert preview's `changes`. Revisions and webhooks keep documents. `"text"` is plain text: each block, list item and table cell on a line of its own, without markup, images or videos (alt text too), the text a field's `min_length` and `max_length` count. A string you write is read as Markdown, so write back Markdown or the document, never the HTML or the text.
 
 ## Pagination
 
