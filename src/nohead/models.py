@@ -371,10 +371,10 @@ class AssetSearchOptions(NoheadModel):
     its default parts under `expanded`, an image's URL and dimensions where the field takes
     images and a file's URL and filename where it takes other files (`accepted_types`; both
     when it takes any file); a list of the parts to return instead, any of an image's
-    `image_url` and `dimensions` (as `width` and `height`), an image's or a video's `alt`,
-    and any file's `file_url`, `filename` and `content_type`; or `false`, nothing. A
-    relation that returns the field from another collection returns the same parts. API
-    reads expand what `?expand=` asks for.
+    `image_url` and `dimensions` (as `width` and `height`; a video's too, once it has a
+    poster), an image's or a video's `alt`, and any file's `file_url`, `filename` and
+    `content_type`; or `false`, nothing. A relation that returns the field from another
+    collection returns the same parts. API reads expand what `?expand=` asks for.
     """
 
 
@@ -1520,8 +1520,11 @@ class AssetProperties(NoheadModel):
     content_type: str
     byte_size: int
     width: int | None
-    """Pixel width, for images."""
+    """Pixel width, for images, and for videos once they have a `poster_url`: a video's is its
+    poster's, scaled down to fit in 2000×2000 from a larger one.
+    """
     height: int | None
+    """Pixel height, as `width`."""
     status: str
     """`pending` until the upload is completed; only `ready` assets can be used in records."""
     deleted_at: NullableTimestamp
@@ -1539,9 +1542,17 @@ class AssetProperties(NoheadModel):
     Options that would return the file as stored (`raw`, `skip_processing`,
     `strip_metadata`) are refused.
     """
+    poster_url: str | None
+    """The URL of a video's poster, a frame from its first second or so, for the `poster` of a
+    `<video>`; null for other files. It takes imgproxy options as `image_url` does, and
+    stays until the asset is purged. It is made after the upload completes, so it is null
+    for a few seconds, and stays null for a video over 10 minutes or 100 MB, or one whose
+    codec can't be read.
+    """
     preview_url: str | None
-    """The URL of a small rendition (fits in 640×640, WebP), for ready images and SVGs
-    (rasterized), deleted ones included until they are purged; null otherwise.
+    """The URL of a small rendition (fits in 640×640, WebP), for ready images, SVGs
+    (rasterized) and videos with a `poster_url`, deleted ones included until they are
+    purged; null otherwise.
     """
     file_url: str | None
     """The URL of the file as uploaded, for ready assets of any type, deleted ones included
