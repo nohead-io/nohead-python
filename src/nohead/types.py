@@ -116,8 +116,8 @@ RichText: TypeAlias = Literal["document", "html", "markdown", "text"]
 """How rich text fields read in the records and drafts returned (and in records they embed
 with `expand`): `document`, the stored ProseMirror document (the API's default); `html`, an
 HTML fragment to put in a page as it is; `markdown` (GitHub Flavored); or `text`, plain text
-without markup or images, for excerpts and descriptions. As HTML, Markdown or text, the
-field's value is a string."""
+without markup, images or videos, for excerpts and descriptions. As HTML, Markdown or
+text, the field's value is a string."""
 
 
 @dataclass(frozen=True)

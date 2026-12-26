@@ -133,7 +133,7 @@ if isinstance(agent, Record) and agent.expanded:
 photos = expanded["photos"]  # a list of Assets
 ```
 
-A single relation or asset is `None` when what it points at is gone, or, for a published-only key, unpublished; a list leaves those out. A rich text field expands to the assets its images show.
+A single relation or asset is `None` when what it points at is gone, or, for a published-only key, unpublished; a list leaves those out. A rich text field expands to the images and videos it shows.
 
 **Upserts.** With `upsert_on`, the key of a `unique` field, `create` updates the record holding that value instead, if one exists, so a content sync can run again without duplicates: `nohead.records.create("products", data={"sku": "TEE-01", "title": "Tee"}, upsert_on="sku")`.
 
@@ -174,7 +174,7 @@ nohead.records.get(post.id, rich_text="markdown")  # a call's own wins
 nohead.records.get(post.id, rich_text="text").data["body"][:160]  # an excerpt
 ```
 
-The field's value is then a string, in records embedded with `expand` too, and so are the `before` and `after` of a `diff` or a revert preview's `changes`. Revisions and webhooks keep documents. `"text"` is plain text: each block, list item and table cell on a line of its own, without markup or images (alt text too), the text a field's `min_length` and `max_length` count. A string you write is read as Markdown, so write back Markdown or the document, never the HTML or the text.
+The field's value is then a string, in records embedded with `expand` too, and so are the `before` and `after` of a `diff` or a revert preview's `changes`. Revisions and webhooks keep documents. `"text"` is plain text: each block, list item and table cell on a line of its own, without markup, images or videos (alt text too), the text a field's `min_length` and `max_length` count. A string you write is read as Markdown, so write back Markdown or the document, never the HTML or the text.
 
 ## Pagination
 
@@ -334,7 +334,7 @@ Thumbnails: an image's `preview_url` fits in 640×640, as WebP.
 
 **Resuming:** with an `idempotency_key`, running the same upload again resumes it: an asset that is already `ready` is returned without sending the bytes again. Once the upload's URL has expired (its `upload.expires_at`), it raises `UploadError`: start over with a new key.
 
-**Renaming and alt text:** `update` changes an asset's `filename` and `alt` text, the default wherever the asset is used (`expand` returns it with the asset). The file itself never changes.
+**Renaming and alt text:** `update` changes an asset's `filename` and `alt` text (`expand` returns it with the asset). An image or a video in rich text has an `alt` of its own, which this doesn't change. The file itself never changes.
 
 ```python
 nohead.assets.update(asset.id, alt="The spring menu, on a chalkboard")

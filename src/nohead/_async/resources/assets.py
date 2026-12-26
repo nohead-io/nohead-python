@@ -128,8 +128,9 @@ class AsyncAssets(AsyncResource):
         self, asset: str, *, idempotency_key: str | None = None, **params: Unpack[AssetUpdate]
     ) -> Asset:
         """Renames the asset (`filename`) or sets its `alt` text (`None` or `""` clears it).
-        The file itself can't change: upload a new asset for that. `alt` is the default
-        wherever the asset is used. A deleted asset is a `ConflictError`: restore it first."""
+        The file itself can't change: upload a new asset for that. An image or a video
+        in rich text has an `alt` of its own, which this doesn't change. A deleted asset is a
+        `ConflictError`: restore it first."""
         return await self._client.request(
             "assets_update",
             cast=Asset,
