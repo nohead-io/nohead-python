@@ -5,6 +5,17 @@ Changes to the `nohead` package that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## 0.32.0
+
+- Videos have a poster. An asset's `poster_url` is a frame of its video, for a
+  `<video>`'s `poster`, and takes the options an `image_url` does:
+  `image_url(asset.poster_url, width=800)`. It is made after the upload, so it
+  is `None` for a few seconds, and stays `None` for a video over 10 minutes or
+  one that can't be read. With it come the video's `preview_url`, `width` and
+  `height`.
+- Rich text shows videos, as `video` nodes beside `image` ones; `expand`
+  embeds their assets too.
+
 ## 0.31.0
 
 No changes in this SDK: the SDKs keep one version, and this release makes the
