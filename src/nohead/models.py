@@ -1546,7 +1546,8 @@ class AssetProperties(NoheadModel):
     """The URL of a video's poster, a frame from its first second or so, for the `poster` of a
     `<video>`; null for other files. It takes imgproxy options as `image_url` does, and
     stays until the asset is purged. It is made after the upload completes, so it is null
-    for a few seconds, and stays null for a video over 10 minutes or 100 MB, or one whose
+    for a few seconds, until an `asset.updated` webhook says it is there with the video's
+    `width` and `height`. It stays null for a video over 10 minutes or 100 MB, or one whose
     codec can't be read.
     """
     preview_url: str | None
