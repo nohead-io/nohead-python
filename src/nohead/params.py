@@ -66,10 +66,10 @@ class AssetSearchOptions(TypedDict):
     its default parts under `expanded`, an image's URL and dimensions where the field takes
     images and a file's URL and filename where it takes other files (`accepted_types`; both
     when it takes any file); a list of the parts to return instead, any of an image's
-    `image_url`, `dimensions` (as `width` and `height`) and `alt`, and any file's
-    `file_url`, `filename` and `content_type`; or `false`, nothing. A relation that returns
-    the field from another collection returns the same parts. API reads expand what
-    `?expand=` asks for.
+    `image_url` and `dimensions` (as `width` and `height`), an image's or a video's `alt`,
+    and any file's `file_url`, `filename` and `content_type`; or `false`, nothing. A
+    relation that returns the field from another collection returns the same parts. API
+    reads expand what `?expand=` asks for.
     """
 
 
@@ -439,7 +439,7 @@ class RichTextFieldConfiguration(TypedDict):
     """A rich text document up to 1,000,000 bytes (`too_large`), written as Markdown or a
     document (see `RecordData`). `min_length` and `max_length` count its text as a reader
     reads it, as records read with `rich_text=text`: its characters, and a line break
-    between blocks and for each hard break; not markup, Markdown syntax or images.
+    between blocks and for each hard break; not markup, Markdown syntax, images or videos.
     """
 
     description: NotRequired[str]
