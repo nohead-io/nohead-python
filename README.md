@@ -320,7 +320,7 @@ image_url(asset.image_url, width=400, dpr=2, options=["bl:2"])
 
 It takes an asset, as a model or a mapping (`{"image_url": ...}`), or its `image_url`.
 
-Thumbnails: an image's `preview_url` fits in 640×640, as WebP.
+Thumbnails: an image's or a video's `preview_url` fits in 640×640, as WebP. A video's `poster_url`, a frame to show before it plays, takes the same options as an `image_url`: `image_url(asset.poster_url, width=800)`. Both are empty for a few seconds after a video's upload, while its poster is made.
 
 **What `upload` accepts:** a path, bytes, or a file opened in binary mode.
 
