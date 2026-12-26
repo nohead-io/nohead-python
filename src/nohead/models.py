@@ -225,7 +225,7 @@ class RichTextFieldConfiguration(NoheadModel):
     """A rich text document up to 1,000,000 bytes (`too_large`), written as Markdown or a
     document (see `RecordData`). `min_length` and `max_length` count its text as a reader
     reads it, as records read with `rich_text=text`: its characters, and a line break
-    between blocks and for each hard break; not markup, Markdown syntax or images.
+    between blocks and for each hard break; not markup, Markdown syntax, images or videos.
     """
 
     description: str | None = None
@@ -371,10 +371,10 @@ class AssetSearchOptions(NoheadModel):
     its default parts under `expanded`, an image's URL and dimensions where the field takes
     images and a file's URL and filename where it takes other files (`accepted_types`; both
     when it takes any file); a list of the parts to return instead, any of an image's
-    `image_url`, `dimensions` (as `width` and `height`) and `alt`, and any file's
-    `file_url`, `filename` and `content_type`; or `false`, nothing. A relation that returns
-    the field from another collection returns the same parts. API reads expand what
-    `?expand=` asks for.
+    `image_url` and `dimensions` (as `width` and `height`), an image's or a video's `alt`,
+    and any file's `file_url`, `filename` and `content_type`; or `false`, nothing. A
+    relation that returns the field from another collection returns the same parts. API
+    reads expand what `?expand=` asks for.
     """
 
 
@@ -970,9 +970,9 @@ class Record(NoheadModel):
     """Only with `expand`: what each requested relation, asset or rich text field points at,
     keyed by field key: records for relation fields, assets for asset fields. A single value
     is the object, or null when it no longer exists; a multiple value is a list of those
-    that still exist. For a rich text field, the list of assets its images show, in document
-    order, leaving out those that no longer exist. An expanded record has its own `expanded`
-    only for the dotted keys that reach through it (`author.photo`).
+    that still exist. For a rich text field, the list of the assets of its images and
+    videos, in document order, leaving out those that no longer exist. An expanded record
+    has its own `expanded` only for the dotted keys that reach through it (`author.photo`).
     """
     created_at: Timestamp
     updated_at: Timestamp
@@ -1514,8 +1514,8 @@ class AssetProperties(NoheadModel):
     filename: str
     """The filename, any Unicode, as uploaded unless renamed since. Downloads use it."""
     alt: str | None
-    """Alternative text, saying what an image shows; null until set. The default wherever the
-    asset is used.
+    """Alternative text, saying what an image or video shows; null until set. An image or video
+    in rich text has its own.
     """
     content_type: str
     byte_size: int
@@ -1552,7 +1552,7 @@ class AssetProperties(NoheadModel):
     media_url: str | None
     """The URL that plays a ready video or audio file inline, for `<video>` and `<audio>` (with
     range requests, so players can seek), deleted ones included until they are purged: MP4,
-    QuickTime, M4A, 3GP, WebM, Matroska, MP3, AAC, FLAC, WAV and Ogg (whose content is
+    M4V, QuickTime, M4A, 3GP, WebM, Matroska, MP3, AAC, FLAC, WAV and Ogg (whose content is
     checked when the upload completes). Null for other types, which `file_url` downloads.
     Open, never expiring and cached on a CDN, like `file_url`.
     """
