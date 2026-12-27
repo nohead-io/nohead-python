@@ -5,7 +5,7 @@ Changes to the `nohead` package that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
-## Unreleased
+## 0.33.0
 
 - **Breaking:** `api_key=""`, as from an empty variable, raises. It used to
   fall back to `NOHEAD_API_KEY`, which may be another project's key. `None` or
