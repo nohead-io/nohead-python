@@ -5,6 +5,16 @@ Changes to the `nohead` package that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## Unreleased
+
+- **Breaking:** `api_key=""`, as from an empty variable, raises. It used to
+  fall back to `NOHEAD_API_KEY`, which may be another project's key. `None` or
+  left out, it still defaults to `NOHEAD_API_KEY`.
+- `records.get_schedule` returns an empty schedule, both times `None`, for a
+  record with none. It used to raise `NotFoundError`.
+- `assets.list` lists uploaded files only, no longer uploads that are
+  unfinished or failed. `assets.get` still finds those.
+
 ## 0.32.0
 
 - Videos have a poster. An asset's `poster_url` is a frame of its video, for a
