@@ -60,16 +60,27 @@ class AssetSearchOptions(TypedDict):
     """Asset IDs don't sort, so an asset field can't be sortable."""
     returned: NotRequired[
         bool
-        | list[Literal["image_url", "dimensions", "alt", "file_url", "filename", "content_type"]]
+        | list[
+            Literal[
+                "image_url",
+                "dimensions",
+                "alt",
+                "duration_ms",
+                "file_url",
+                "filename",
+                "content_type",
+            ]
+        ]
     ]
     """What public search hits return of the field: `true` (the default), each asset's ID with
     its default parts under `expanded`, an image's URL and dimensions where the field takes
     images and a file's URL and filename where it takes other files (`accepted_types`; both
     when it takes any file); a list of the parts to return instead, any of an image's
     `image_url` and `dimensions` (as `width` and `height`; a video's too, once it has a
-    poster), an image's or a video's `alt`, and any file's `file_url`, `filename` and
-    `content_type`; or `false`, nothing. A relation that returns the field from another
-    collection returns the same parts. API reads expand what `?expand=` asks for.
+    poster), an image's or a video's `alt`, a video's `duration_ms`, and any file's
+    `file_url`, `filename` and `content_type`; or `false`, nothing. A relation that returns
+    the field from another collection returns the same parts. API reads expand what
+    `?expand=` asks for.
     """
 
 
