@@ -68,7 +68,7 @@ nohead = Nohead(
 | `rich_text` | documents | How rich text fields read: `"html"`, `"markdown"` or `"text"` for a string. See [rich text](#rich-text). |
 | `http_client` | a new `httpx.Client` | Bring your own for proxies or custom transports. |
 
-An empty string counts as not given, as an empty environment variable does: `api_key=""` reads `NOHEAD_API_KEY`, an empty `NOHEAD_API_URL` means `https://api.nohead.io`, and so on.
+An `api_key` you pass is the only key the client uses: an empty string raises rather than fall back to `NOHEAD_API_KEY` (`None` is the same as leaving it out). Any other empty string counts as not given, as an empty environment variable does: an empty `NOHEAD_API_URL` means `https://api.nohead.io`, and so on.
 
 API keys belong to a project, so methods like `collections.list()` need no project ID. Collections can be named by ID or slug everywhere.
 

@@ -115,7 +115,11 @@ def settings(
     on_retry: Callable[[RetryEvent], object] | None,
     rich_text: RichText | None,
 ) -> Settings:
-    # Empty values, given or from the environment, count as unset.
+    # An api_key given is the only key used: when its variable is empty, the one
+    # in NOHEAD_API_KEY may be another project's. Other empty values, given or
+    # from the environment, count as unset.
+    if api_key == "":
+        raise NoheadError("Missing API key: the api_key given is empty")
     api_key = api_key or os.environ.get("NOHEAD_API_KEY") or None
     if not api_key:
         raise NoheadError("Missing API key: pass api_key or set NOHEAD_API_KEY")

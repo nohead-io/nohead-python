@@ -219,8 +219,8 @@ class AsyncRecords(AsyncResource):
         )
 
     async def get_schedule(self, record: str) -> RecordSchedule:
-        """When the record publishes or unpublishes on its own. Raises NotFoundError
-        (detail code `not_scheduled`) for a record with no schedule."""
+        """When the record publishes or unpublishes on its own. With no schedule,
+        `publish_at` and `unpublish_at` are None."""
         return await self._client.request(
             "records_get_schedule", cast=RecordSchedule, path={"record_id": record}
         )

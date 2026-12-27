@@ -215,10 +215,19 @@ async def test_leaves_a_given_http_client_open(make: Make) -> None:
     assert not nohead._client.http.is_closed
 
 
-def test_empty_options_count_as_not_given(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("client", [Nohead, AsyncNohead])
+def test_refuses_an_empty_api_key_whatever_the_environment_has(
+    client: type[Nohead | AsyncNohead], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("NOHEAD_API_KEY", "nohead_sk_env")
+    with pytest.raises(NoheadError, match=r"^Missing API key: the api_key given is empty$"):
+        client(api_key="")
+
+
+def test_other_empty_options_count_as_not_given(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("NOHEAD_API_KEY", "nohead_sk_env")
     monkeypatch.setenv("NOHEAD_API_URL", "https://env.test")
-    nohead, calls = make_sync([ME, LAST_PAGE], api_key="", base_url="", project_id="")
+    nohead, calls = make_sync([ME, LAST_PAGE], api_key=None, base_url="", project_id="")
     nohead.collections.list()
     assert [str(c.url) for c in calls.calls] == [
         "https://env.test/v1/me",
