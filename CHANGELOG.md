@@ -5,6 +5,15 @@ Changes to the `nohead` package that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## 0.34.0
+
+- Videos have a length. An asset's `duration_ms` is its video's, in
+  milliseconds, and `has_audio` says whether it has an audio track. Both are
+  read after the upload, so they are `None` for a few seconds, and stay `None`
+  for a video whose length can't be read.
+- Public search hits can return a video's length: an asset field's `returned`
+  parts can name `duration_ms`.
+
 ## 0.33.0
 
 - **Breaking:** `api_key=""`, as from an empty variable, raises. It used to
