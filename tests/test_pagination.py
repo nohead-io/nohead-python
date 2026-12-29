@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import httpx
+import httpx2
 import pytest
 
 from nohead import AsyncPage, NoheadError, Page
@@ -94,15 +94,15 @@ async def test_search_totals(make: Make) -> None:
 @pytest.mark.parametrize(
     "reply",
     [
-        httpx.Response(200, json=[record("rec_1")]),
-        httpx.Response(200, text="OK"),
-        httpx.Response(204),
-        httpx.Response(200, json={"data": None, "meta": {"has_more": False}}),
-        httpx.Response(200, json={"data": [], "meta": None}),
+        httpx2.Response(200, json=[record("rec_1")]),
+        httpx2.Response(200, text="OK"),
+        httpx2.Response(204),
+        httpx2.Response(200, json={"data": None, "meta": {"has_more": False}}),
+        httpx2.Response(200, json={"data": [], "meta": None}),
     ],
     ids=["array", "text", "empty", "data not a list", "meta not an object"],
 )
-async def test_a_list_response_it_cannot_read(make: Make, reply: httpx.Response) -> None:
+async def test_a_list_response_it_cannot_read(make: Make, reply: httpx2.Response) -> None:
     nohead, _ = make([raw(reply)])
     with pytest.raises(NoheadError, match=r"^The API's response could not be read \(HTTP 20\d\)$"):
         await items(await resolve(nohead.records.list("posts")))

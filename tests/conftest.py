@@ -8,21 +8,21 @@ import weakref
 from collections.abc import Callable, Iterator
 from typing import Any
 
-import httpx
+import httpx2
 import pytest
 
 from nohead import AsyncNohead, Nohead, _base
 
 from .spec import check_reply, check_request, example_of
 
-Reply = httpx.Response | Exception | Callable[[httpx.Request], httpx.Response]
+Reply = httpx2.Response | Exception | Callable[[httpx2.Request], httpx2.Response]
 
 API_HOST = "api.test"
 
-_raw: weakref.WeakSet[httpx.Response] = weakref.WeakSet()
+_raw: weakref.WeakSet[httpx2.Response] = weakref.WeakSet()
 
 
-def raw(response: httpx.Response) -> httpx.Response:
+def raw(response: httpx2.Response) -> httpx2.Response:
     """A reply the contract check leaves alone: one that breaks the contract on purpose
     (a gateway's error page, a newer or older API)."""
     _raw.add(response)
@@ -30,15 +30,15 @@ def raw(response: httpx.Response) -> httpx.Response:
 
 
 class Recorder:
-    """An httpx transport handler that answers from `replies` in order (the last one
+    """An httpx2 transport handler that answers from `replies` in order (the last one
     repeats) and records every request. Every request to the API, and every reply to it
     not marked raw(), must match the contract (tests/spec.py), or the test fails."""
 
     def __init__(self, replies: list[Reply]) -> None:
         self.replies = replies
-        self.calls: list[httpx.Request] = []
+        self.calls: list[httpx2.Request] = []
 
-    def __call__(self, request: httpx.Request) -> httpx.Response:
+    def __call__(self, request: httpx2.Request) -> httpx2.Response:
         request.read()
         self.calls.append(request)
         route = check_request(request) if request.url.host == API_HOST else None
@@ -49,7 +49,7 @@ class Recorder:
         if route is not None and response not in _raw:
             check_reply(route, response)
         # A fresh copy: a response object can be sent only once.
-        return httpx.Response(
+        return httpx2.Response(
             response.status_code, headers=response.headers, content=response.content
         )
 
@@ -59,7 +59,7 @@ class Recorder:
 
 def make_sync(replies: list[Reply], **options: Any) -> tuple[Nohead, Recorder]:
     recorder = Recorder(replies)
-    client = httpx.Client(transport=httpx.MockTransport(recorder))
+    client = httpx2.Client(transport=httpx2.MockTransport(recorder))
     defaults: dict[str, Any] = {
         "api_key": "nohead_sk_test",
         "base_url": f"https://{API_HOST}",
@@ -70,7 +70,7 @@ def make_sync(replies: list[Reply], **options: Any) -> tuple[Nohead, Recorder]:
 
 def make_async(replies: list[Reply], **options: Any) -> tuple[AsyncNohead, Recorder]:
     recorder = Recorder(replies)
-    client = httpx.AsyncClient(transport=httpx.MockTransport(recorder))
+    client = httpx2.AsyncClient(transport=httpx2.MockTransport(recorder))
     defaults: dict[str, Any] = {
         "api_key": "nohead_sk_test",
         "base_url": f"https://{API_HOST}",
@@ -79,13 +79,13 @@ def make_async(replies: list[Reply], **options: Any) -> tuple[AsyncNohead, Recor
     return AsyncNohead(http_client=client, **{**defaults, **options}), recorder
 
 
-def json_response(status: int, body: Any, headers: dict[str, str] | None = None) -> httpx.Response:
-    return httpx.Response(status, json=body, headers=headers or {})
+def json_response(status: int, body: Any, headers: dict[str, str] | None = None) -> httpx2.Response:
+    return httpx2.Response(status, json=body, headers=headers or {})
 
 
 def api_error(
     status: int, type: str, headers: dict[str, str] | None = None, **extra: Any
-) -> httpx.Response:
+) -> httpx2.Response:
     error = {"type": type, "message": f"{type} message", "request_id": "req_1", **extra}
     return json_response(status, {"error": error}, headers)
 
@@ -110,7 +110,7 @@ def record(id: str, **data: Any) -> dict[str, Any]:
 
 def page(
     items: list[Any], next_cursor: str | None = None, *, has_more: bool, **meta: Any
-) -> httpx.Response:
+) -> httpx2.Response:
     body = {"data": items, "meta": {"next_cursor": next_cursor, "has_more": has_more, **meta}}
     return json_response(200, body)
 

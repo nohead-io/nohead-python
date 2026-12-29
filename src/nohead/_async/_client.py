@@ -12,7 +12,7 @@ import inspect
 from collections.abc import Mapping
 from typing import Any, TypeVar
 
-import httpx
+import httpx2
 
 from .. import _base
 from .._errors import (
@@ -33,9 +33,12 @@ M = TypeVar("M")
 
 
 class AsyncAPIClient:
-    def __init__(self, settings: _base.Settings, http: httpx.AsyncClient | None) -> None:
+    def __init__(self, settings: _base.Settings, http: httpx2.AsyncClient | None) -> None:
         self.settings = settings
-        self.http = http or httpx.AsyncClient()
+        if http is None:
+            self.http = httpx2.AsyncClient()
+        else:
+            self.http = _base.checked_client(http, httpx2.AsyncClient)
         self.owns_http = http is None
         self._project = _base.AsyncOnce(settings.project_id)
 
@@ -129,7 +132,7 @@ class AsyncAPIClient:
         change_note: str | None = None,
         if_match: IfMatch | None = None,
         rich_text: RichText | None = None,
-    ) -> httpx.Response:
+    ) -> httpx2.Response:
         """Sends one operation, retrying as the README describes; returns the successful
         response."""
         method, template = OPERATIONS[operation]
@@ -196,7 +199,7 @@ class AsyncAPIClient:
 
     async def put_upload(
         self, url: str, method: str, headers: Mapping[str, str], source: UploadSource
-    ) -> httpx.Response:
+    ) -> httpx2.Response:
         """Sends a file to a presigned storage URL (no API credentials). Raises
         UploadError when the bytes don't reach storage; returns storage's answer."""
         settings = self.settings
@@ -227,25 +230,25 @@ class AsyncAPIClient:
             attempt += 1
 
 
-def _retryable(error: httpx.RequestError) -> bool:
+def _retryable(error: httpx2.RequestError) -> bool:
     return isinstance(error, _base.RETRYABLE_TRANSPORT_ERRORS)
 
 
-def _connection_error(error: httpx.RequestError, timeout: float, url: str) -> NoheadError:
+def _connection_error(error: httpx2.RequestError, timeout: float, url: str) -> NoheadError:
     """The SDK's error for `error`, with `error` as its cause."""
     failure = _failure(error, timeout, url)
     failure.__cause__ = error
     return failure
 
 
-def _failure(error: httpx.RequestError, timeout: float, url: str) -> NoheadError:
+def _failure(error: httpx2.RequestError, timeout: float, url: str) -> NoheadError:
     if not _retryable(error):
         # The request itself can't be sent (an unsupported URL scheme, say): not a
         # connection problem.
         return NoheadError(f"Could not send the request: {error}")
-    host = httpx.URL(url).host
-    if isinstance(error, httpx.TimeoutException):
+    host = httpx2.URL(url).host
+    if isinstance(error, httpx2.TimeoutException):
         return APITimeoutError(f"The request to {host} timed out after {timeout} s")
-    if isinstance(error, httpx.DecodingError):
+    if isinstance(error, httpx2.DecodingError):
         return APIConnectionError(f"The response from {host} could not be read: {error}")
     return APIConnectionError(f"Could not reach {host}: {error}")

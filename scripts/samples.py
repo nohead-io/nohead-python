@@ -16,7 +16,7 @@ import sys
 import warnings
 from pathlib import Path
 
-import httpx
+import httpx2
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -78,7 +78,7 @@ def call_sources() -> list[str]:
     raise SystemExit("tests/calls.py has no every_call")
 
 
-def first_operation(requests: list[httpx.Request]) -> str | None:
+def first_operation(requests: list[httpx2.Request]) -> str | None:
     for request in requests:
         for op, method, pattern in ROUTES:
             if (

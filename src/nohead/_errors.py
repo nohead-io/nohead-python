@@ -7,7 +7,7 @@ import time
 from datetime import UTC, datetime
 from typing import Any, cast
 
-import httpx
+import httpx2
 
 from .models import ErrorDetail
 
@@ -28,7 +28,7 @@ class APIError(NoheadError):
     """The request's ID (`req_...`), for support requests and logs."""
     details: list[ErrorDetail]
     """Field-level details, e.g. a `required` field."""
-    headers: httpx.Headers
+    headers: httpx2.Headers
     body: Any
     """The parsed response body, or its text when it was not JSON."""
 
@@ -36,7 +36,7 @@ class APIError(NoheadError):
         self,
         status: int,
         body: Any,
-        headers: httpx.Headers,
+        headers: httpx2.Headers,
         *,
         type: str | None = None,
         message: str | None = None,
@@ -159,7 +159,7 @@ _CLASSES: dict[str, type[APIError]] = {
 }
 
 
-def api_error(status: int, body: Any, headers: httpx.Headers) -> APIError:
+def api_error(status: int, body: Any, headers: httpx2.Headers) -> APIError:
     """The error for a response, by its `type`, or by status when it has none."""
     if 300 <= status < 400:
         # The API never redirects: a base URL that does (http:// to https://, a moved
@@ -184,7 +184,7 @@ def api_error(status: int, body: Any, headers: httpx.Headers) -> APIError:
     return cls(status, body, headers)
 
 
-def retry_after_seconds(headers: httpx.Headers) -> float | None:
+def retry_after_seconds(headers: httpx2.Headers) -> float | None:
     """`Retry-After` in seconds: a number of seconds (`5`, `1.5`), or an HTTP date.
     None for anything else (`-1`, `1e3`, `inf`, an ISO 8601 date)."""
     value = (headers.get("retry-after") or "").strip()

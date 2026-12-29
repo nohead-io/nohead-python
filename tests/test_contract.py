@@ -17,7 +17,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any, get_args
 
-import httpx
+import httpx2
 import pytest
 from pydantic import BaseModel
 
@@ -119,7 +119,7 @@ def every_parameter(nohead: Any) -> list[Callable[[], Any]]:
     ]
 
 
-def check_requests(requests: list[httpx.Request], sent: dict[str, set[str]]) -> None:
+def check_requests(requests: list[httpx2.Request], sent: dict[str, set[str]]) -> None:
     """Notes the query parameters one call's requests sent. (The mock transport checks
     each request against its operation: tests/spec.py, check_request.)"""
     for request in requests:
@@ -127,7 +127,7 @@ def check_requests(requests: list[httpx.Request], sent: dict[str, set[str]]) -> 
         sent.setdefault(route.id, set()).update(k.split("[", 1)[0] for k in request.url.params)
 
 
-def check_result(requests: list[httpx.Request], result: Any, variant: int) -> None:
+def check_result(requests: list[httpx2.Request], result: Any, variant: int) -> None:
     """The method returns the response its last request got."""
     last = requests[-1]
     route = route_of_request(last)
@@ -146,11 +146,11 @@ def check_coverage(sent: dict[str, set[str]]) -> None:
     assert {op: p for op, p in unsent.items() if p} == {}, "query parameters no call sends"
 
 
-def api_requests(recorder: Recorder, start: int) -> list[httpx.Request]:
+def api_requests(recorder: Recorder, start: int) -> list[httpx2.Request]:
     return [r for r in recorder.calls[start:] if r.url.host == "api.test"]
 
 
-def replies_of(requests: list[httpx.Request], variant: int) -> list[Any]:
+def replies_of(requests: list[httpx2.Request], variant: int) -> list[Any]:
     """The replies a call's API requests get with the variant numbered `variant`."""
     return [example_reply(route_of_request(r), r, variant) for r in requests]
 
@@ -163,7 +163,7 @@ async def test_both_clients_cover_the_contract(make: Make) -> None:
     nohead, recorder = make([lambda request: mock_reply(request, variant[0])])
     sent: dict[str, set[str]] = {}
     for call in every_call(nohead) + every_parameter(nohead):
-        runs: list[tuple[list[httpx.Request], list[Any]]] = []
+        runs: list[tuple[list[httpx2.Request], list[Any]]] = []
         for number in range(VARIANTS):
             if any(replies_of(requests, number) == replies for requests, replies in runs):
                 continue
@@ -200,7 +200,7 @@ async def test_the_clients_rich_text_goes_where_it_is_declared(make: Make) -> No
 @pytest.mark.parametrize("variant", range(VARIANTS))
 def test_every_success_response_has_valid_examples(variant: int) -> None:
     for route in ROUTES:
-        request = httpx.Request(route.method, "https://api.test/")
+        request = httpx2.Request(route.method, "https://api.test/")
         reply = example_reply(route, request, variant)
         assert errors(route.response.schema_at, reply) == [], route.id
 

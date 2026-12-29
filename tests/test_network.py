@@ -1,6 +1,6 @@
 """What each client actually sends and receives over a socket: a real HTTP server on
 127.0.0.1, in a thread of the test process, instead of the mock transport. The mock
-can't show the headers httpx adds, how it frames a body, or how its timeouts and
+can't show the headers httpx2 adds, how it frames a body, or how its timeouts and
 parser behave."""
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, cast
 from urllib.parse import urlsplit
 
-import httpx
+import httpx2
 import pytest
 
 from nohead import APIConnectionError, APIError, APITimeoutError, AsyncNohead, Nohead
@@ -143,10 +143,10 @@ async def connect(request: pytest.FixtureRequest, server: LocalServer) -> AsyncI
             **options,
         }
         if request.param == "sync":
-            http: Any = httpx.Client(follow_redirects=True) if follow_redirects else None
+            http: Any = httpx2.Client(follow_redirects=True) if follow_redirects else None
             client: Any = Nohead(http_client=http, **settings)
         else:
-            http = httpx.AsyncClient(follow_redirects=True) if follow_redirects else None
+            http = httpx2.AsyncClient(follow_redirects=True) if follow_redirects else None
             client = AsyncNohead(http_client=http, **settings)
         opened.append((client, http))
         return client
@@ -155,7 +155,7 @@ async def connect(request: pytest.FixtureRequest, server: LocalServer) -> AsyncI
     for client, http in opened:
         await resolve(client.close())
         if http is not None:
-            await resolve(http.aclose() if isinstance(http, httpx.AsyncClient) else http.close())
+            await resolve(http.aclose() if isinstance(http, httpx2.AsyncClient) else http.close())
 
 
 def asset(status: str, byte_size: int) -> dict[str, Any]:
@@ -260,7 +260,7 @@ async def test_times_out_when_the_response_stalls(server: LocalServer, connect: 
 async def test_does_not_follow_a_redirect(
     server: LocalServer, connect: Connect, follow_redirects: bool
 ) -> None:
-    # The statuses and messages are test_errors.py's: this is httpx's behaviour.
+    # The statuses and messages are test_errors.py's: this is httpx2's behaviour.
     def moved(handler: Handler) -> None:
         body = b"<html>Moved</html>"
         location = f"{server.url}/v1/records/rec_2"
@@ -293,7 +293,7 @@ async def test_a_malformed_response_is_a_connection_error(
         await resolve(nohead.records.get("rec_1"))
     assert not isinstance(caught.value, APITimeoutError)
     assert str(caught.value).startswith("Could not reach 127.0.0.1: ")
-    assert isinstance(caught.value.__cause__, httpx.RemoteProtocolError)
+    assert isinstance(caught.value.__cause__, httpx2.RemoteProtocolError)
     # Like a dropped connection, retried.
     assert len(server.seen) == 2
 
@@ -314,6 +314,6 @@ async def test_a_corrupt_compressed_body_is_a_connection_error(
         APIConnectionError, match=r"^The response from 127\.0\.0\.1 could not be read: "
     ) as caught:
         await resolve(nohead.records.get("rec_1"))
-    assert isinstance(caught.value.__cause__, httpx.DecodingError)
+    assert isinstance(caught.value.__cause__, httpx2.DecodingError)
     # Like a malformed response, retried.
     assert len(server.seen) == 2

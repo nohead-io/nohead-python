@@ -22,7 +22,7 @@ from functools import cache
 from typing import Any, Generic, TypeVar, cast
 from urllib.parse import quote
 
-import httpx
+import httpx2
 from pydantic import BaseModel, TypeAdapter
 from pydantic import ValidationError as PydanticValidationError
 
@@ -32,21 +32,22 @@ from ._version import __version__
 from .types import IfMatch, RetryEvent, RichText
 
 T = TypeVar("T")
+C = TypeVar("C")
 
 DEFAULT_BASE_URL = "https://api.nohead.io"
 RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
-TRANSPORT_ERRORS = (httpx.TransportError, httpx.DecodingError)
-"""What httpx raises when a request fails on the way there or back: a transport error,
+TRANSPORT_ERRORS = (httpx2.TransportError, httpx2.DecodingError)
+"""What httpx2 raises when a request fails on the way there or back: a transport error,
 or a response body it can't decompress."""
 RETRYABLE_TRANSPORT_ERRORS = (
-    httpx.TimeoutException,
-    httpx.NetworkError,
-    httpx.RemoteProtocolError,  # a dropped connection
-    httpx.ProxyError,
-    httpx.DecodingError,  # a corrupt compressed body
+    httpx2.TimeoutException,
+    httpx2.NetworkError,
+    httpx2.RemoteProtocolError,  # a dropped connection
+    httpx2.ProxyError,
+    httpx2.DecodingError,  # a corrupt compressed body
 )
 """Transport errors a retry can fix. The others (an unsupported URL scheme, a header
-httpx can't send) fail the same way every time."""
+httpx2 can't send) fail the same way every time."""
 MAX_RETRY_AFTER_SECONDS = 60.0
 
 
@@ -140,6 +141,18 @@ def settings(
         warnings=warnings,
         on_retry=on_retry,
         rich_text=rich_text or None,
+    )
+
+
+def checked_client(client: object, kind: type[C]) -> C:
+    """The http_client given, which must be httpx2's: one from httpx looks the same and
+    sends requests, but its errors aren't the ones the SDK retries and wraps."""
+    if isinstance(client, kind):
+        return client
+    given = type(client)
+    raise TypeError(
+        f"http_client must be an httpx2.{kind.__name__}, "
+        f"not {given.__module__.partition('.')[0]}.{given.__name__}"
     )
 
 
@@ -470,7 +483,7 @@ class Once(Generic[T]):
 
 def full_url(url: str, params: tuple[tuple[str, str], ...]) -> str:
     """A request's URL with its query, as on_retry reports it."""
-    return str(httpx.URL(url, params=params)) if params else url
+    return str(httpx2.URL(url, params=params)) if params else url
 
 
 def notify_retry(
@@ -490,7 +503,7 @@ def notify_retry(
         )
 
 
-def list_body(response: httpx.Response) -> dict[str, Any]:
+def list_body(response: httpx2.Response) -> dict[str, Any]:
     """A list response's body: an object with a `data` list and a `meta` object."""
     data = parse(response)
     if (
@@ -502,7 +515,7 @@ def list_body(response: httpx.Response) -> dict[str, Any]:
     return cast("dict[str, Any]", data)
 
 
-def parse(response: httpx.Response) -> Any:
+def parse(response: httpx2.Response) -> Any:
     if not response.content:
         return None
     if "json" not in response.headers.get("content-type", ""):
@@ -531,7 +544,7 @@ def backoff(attempt: int) -> float:
     return min(0.5 * 2**attempt, 8.0) * (1 - random.random() * 0.25)
 
 
-def warn(settings: Settings, operation: str, response: httpx.Response) -> None:
+def warn(settings: Settings, operation: str, response: httpx2.Response) -> None:
     if not settings.warnings:
         return
     if response.headers.get("deprecation") and first_warning(f"deprecation:{operation}"):

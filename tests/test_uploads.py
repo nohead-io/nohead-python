@@ -9,7 +9,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-import httpx
+import httpx2
 import pytest
 
 from nohead import (
@@ -38,7 +38,7 @@ def asset(status: str) -> dict[str, object]:
     )
 
 
-def created(expires_at: str) -> httpx.Response:
+def created(expires_at: str) -> httpx2.Response:
     return json_response(
         201,
         {
@@ -54,7 +54,7 @@ def created(expires_at: str) -> httpx.Response:
 
 
 CREATED = created((datetime.now(UTC) + timedelta(minutes=15)).isoformat())
-STORED = httpx.Response(200)
+STORED = httpx2.Response(200)
 READY = json_response(200, asset("ready"))
 
 
@@ -148,7 +148,7 @@ async def test_needs_byte_size_for_a_pipe(make: Make) -> None:
 
 
 async def test_retries_the_bytes_on_a_server_error(make: Make) -> None:
-    nohead, calls = make([CREATED, httpx.Response(503), STORED, READY])
+    nohead, calls = make([CREATED, httpx2.Response(503), STORED, READY])
     await resolve(nohead.assets.upload(b"x"))
     assert [f"{c.method} {c.url.host}" for c in calls.calls] == [
         "POST api.test",
@@ -160,7 +160,7 @@ async def test_retries_the_bytes_on_a_server_error(make: Make) -> None:
 
 
 async def test_storage_refusing_the_bytes(make: Make) -> None:
-    nohead, _ = make([CREATED, httpx.Response(403, text="denied")])
+    nohead, _ = make([CREATED, httpx2.Response(403, text="denied")])
     with pytest.raises(UploadError) as caught:
         await resolve(nohead.assets.upload(b"x"))
     assert caught.value.status == 403
@@ -180,7 +180,7 @@ class Stream(io.BytesIO):
 
 
 async def test_does_not_retry_a_stream_it_cannot_send_again(make: Make) -> None:
-    nohead, calls = make([CREATED, httpx.Response(503), STORED, READY])
+    nohead, calls = make([CREATED, httpx2.Response(503), STORED, READY])
     with pytest.raises(UploadError) as caught:
         await resolve(nohead.assets.upload(Stream(b"hello"), byte_size=5))
     assert caught.value.status == 503
@@ -288,14 +288,14 @@ async def test_refuses_a_non_blocking_stream(make: Make) -> None:
 async def test_sends_a_file_again_from_where_it_started(make: Make) -> None:
     file = io.BytesIO(b"header:hello")
     file.seek(7)
-    nohead, calls = make([CREATED, httpx.Response(503), STORED, READY])
+    nohead, calls = make([CREATED, httpx2.Response(503), STORED, READY])
     await resolve(nohead.assets.upload(file, filename="hello.txt"))
     assert calls.body(0)["byte_size"] == 5
     assert [c.content for c in calls.calls[1:3]] == [b"hello", b"hello"]
 
 
 async def test_gives_up_when_storage_fails_every_attempt(make: Make) -> None:
-    nohead, calls = make([CREATED, httpx.Response(503)])
+    nohead, calls = make([CREATED, httpx2.Response(503)])
     with pytest.raises(UploadError, match=r"\(503\)") as caught:
         await resolve(nohead.assets.upload(b"x"))
     assert caught.value.status == 503
@@ -306,17 +306,17 @@ async def test_gives_up_when_storage_fails_every_attempt(make: Make) -> None:
     ("failure", "cause", "reason"),
     [
         (
-            httpx.ConnectError("refused"),
+            httpx2.ConnectError("refused"),
             APIConnectionError,
             "Could not reach storage.test: refused",
         ),
         (
-            httpx.WriteTimeout("slow"),
+            httpx2.WriteTimeout("slow"),
             APITimeoutError,
             "The request to storage.test timed out after 60.0 s",
         ),
         (
-            httpx.DecodingError("incorrect header check"),
+            httpx2.DecodingError("incorrect header check"),
             APIConnectionError,
             "The response from storage.test could not be read: incorrect header check",
         ),
@@ -332,14 +332,14 @@ async def test_storage_out_of_reach(
     assert caught.value.status is None
     connection_error = caught.value.__cause__
     assert isinstance(connection_error, cause) and type(connection_error) is cause
-    assert connection_error.__cause__ is failure  # httpx's own error
+    assert connection_error.__cause__ is failure  # httpx2's own error
     assert [c.method for c in calls.calls] == ["POST", "PUT", "PUT", "PUT"]
 
 
 async def test_reports_upload_retries_to_on_retry(make: Make) -> None:
     events: list[RetryEvent] = []
     nohead, _ = make(
-        [CREATED, httpx.Response(503), httpx.ConnectError("refused"), STORED, READY],
+        [CREATED, httpx2.Response(503), httpx2.ConnectError("refused"), STORED, READY],
         on_retry=events.append,
     )
     await resolve(nohead.assets.upload(b"x"))
@@ -351,9 +351,9 @@ async def test_reports_upload_retries_to_on_retry(make: Make) -> None:
 
 
 async def test_does_not_follow_a_redirect_from_storage() -> None:
-    moved = httpx.Response(307, headers={"location": "https://elsewhere.test/"})
+    moved = httpx2.Response(307, headers={"location": "https://elsewhere.test/"})
     recorder = Recorder([CREATED, moved])
-    http = httpx.Client(transport=httpx.MockTransport(recorder), follow_redirects=True)
+    http = httpx2.Client(transport=httpx2.MockTransport(recorder), follow_redirects=True)
     nohead = Nohead(api_key="k", base_url="https://api.test", project_id="prj_1", http_client=http)
     with pytest.raises(UploadError, match=r"^Storage refused the upload of upload \(307\)$"):
         nohead.assets.upload(b"x")
