@@ -8,23 +8,23 @@ import copy
 from collections.abc import Callable
 from typing import Any
 
-import httpx
+import httpx2
 
 from .conftest import json_response
 from .spec import Route, example, route_of
 
 
-def mock_reply(request: httpx.Request, variant: int = 0) -> httpx.Response:
+def mock_reply(request: httpx2.Request, variant: int = 0) -> httpx2.Response:
     """The reply to any of the calls in every_call: the contract's example of the
     operation's success response (tests/spec.py), with an upload URL on storage.
     `variant` picks the variants of the response's unions."""
     if request.url.host == "storage.test":
-        return httpx.Response(200)
+        return httpx2.Response(200)
     route = route_of(request.method, request.url.path)
     return json_response(route.status, example_reply(route, request, variant))
 
 
-def example_reply(route: Route, request: httpx.Request, variant: int = 0) -> Any:
+def example_reply(route: Route, request: httpx2.Request, variant: int = 0) -> Any:
     """The body of mock_reply for a request of an operation."""
     schema = route.response.schema
     if "oneOf" in schema:  # a dry run's preview, or the change (records.revisions.revert)

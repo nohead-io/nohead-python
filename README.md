@@ -41,7 +41,7 @@ The key is a project API key: create one under **API keys** in the [web app](htt
 pip install nohead
 ```
 
-It needs Python 3.11 or newer. Its dependencies are httpx and Pydantic 2. Use it on servers: API keys are secrets.
+It needs Python 3.11 or newer. Its dependencies are httpx2 and Pydantic 2. Use it on servers: API keys are secrets.
 
 Until 1.0, any release may break your code: pin a version, and read the changelog's **Breaking** entries before upgrading.
 
@@ -66,7 +66,7 @@ nohead = Nohead(
 | `warnings` | `True` | Warns (`NoheadWarning`) about deprecated operations and plan usage, once each. |
 | `on_retry` | none | Called before each retry's wait, with a `RetryEvent`. See [retries](#retries-and-idempotency). |
 | `rich_text` | documents | How rich text fields read: `"html"`, `"markdown"` or `"text"` for a string. See [rich text](#rich-text). |
-| `http_client` | a new `httpx.Client` | Bring your own for proxies or custom transports. |
+| `http_client` | a new `httpx2.Client` | Bring your own for proxies or custom transports. |
 
 An `api_key` you pass is the only key the client uses: an empty string raises rather than fall back to `NOHEAD_API_KEY` (`None` is the same as leaving it out). Any other empty string counts as not given, as an empty environment variable does: an empty `NOHEAD_API_URL` means `https://api.nohead.io`, and so on.
 

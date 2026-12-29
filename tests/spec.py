@@ -12,7 +12,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-import httpx
+import httpx2
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
@@ -130,7 +130,7 @@ def errors(pointer: str, value: Any) -> list[str]:
     return [error.message for error in _validator(pointer).iter_errors(value)]
 
 
-def query_values(url: httpx.URL, params: list[Parameter]) -> dict[str, Any]:
+def query_values(url: httpx2.URL, params: list[Parameter]) -> dict[str, Any]:
     """A request's query parameters by name, as their schemas read them: `filter[a][b]=v`
     nests, and numbers and booleans are parsed when declared."""
     types = {p.name: p.schema.get("type") for p in params}
@@ -169,12 +169,12 @@ def declared_headers(operation: str) -> frozenset[str]:
 OPTIONAL_HEADERS = {"idempotency-key", "if-match", "nohead-change-note"}
 
 
-def route_of_request(request: httpx.Request) -> Route:
+def route_of_request(request: httpx2.Request) -> Route:
     """The operation a request is, by its path as sent (`%2F` in an ID stays in it)."""
     return route_of(request.method, request.url.raw_path.decode().partition("?")[0])
 
 
-def check_request(request: httpx.Request) -> Route:
+def check_request(request: httpx2.Request) -> Route:
     """Asserts that a request matches its operation: method and path, declared headers,
     declared query parameters and their values, and the JSON body. Returns the operation."""
     route = route_of_request(request)
@@ -200,7 +200,7 @@ def check_request(request: httpx.Request) -> Route:
 ERROR = pointer("components", "schemas", "Error")
 
 
-def check_reply(route: Route, response: httpx.Response) -> None:
+def check_reply(route: Route, response: httpx2.Response) -> None:
     """Asserts that a reply matches what its operation documents for its status. An error
     status the operation doesn't document (a 500, a gateway's 502) is still the API's
     error envelope."""

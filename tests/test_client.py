@@ -10,7 +10,7 @@ from contextlib import AsyncExitStack
 from pathlib import Path
 from typing import Any
 
-import httpx
+import httpx2
 import pytest
 
 from nohead import AsyncNohead, Nohead, NoheadError, __version__
@@ -39,13 +39,13 @@ def test_reads_the_key_and_the_url_from_the_environment_as_the_cli_does(
 ) -> None:
     monkeypatch.setenv("NOHEAD_API_KEY", "nohead_sk_env")
     monkeypatch.setenv("NOHEAD_API_URL", "http://localhost:3000/")
-    seen: list[httpx.Request] = []
+    seen: list[httpx2.Request] = []
 
-    def handler(request: httpx.Request) -> httpx.Response:
+    def handler(request: httpx2.Request) -> httpx2.Response:
         seen.append(request)
         return json_response(200, record("rec_1"))
 
-    client = Nohead(http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+    client = Nohead(http_client=httpx2.Client(transport=httpx2.MockTransport(handler)))
     client.records.get("rec_1")
     assert str(seen[0].url) == "http://localhost:3000/v1/records/rec_1"
     assert seen[0].headers["authorization"] == "Bearer nohead_sk_env"
@@ -215,6 +215,27 @@ async def test_leaves_a_given_http_client_open(make: Make) -> None:
     assert not nohead._client.http.is_closed
 
 
+class OldClient:
+    """A client of httpx, which the SDK used before httpx2."""
+
+    __module__ = "httpx"
+
+
+@pytest.mark.parametrize(
+    ("client", "given", "message"),
+    [
+        (Nohead, OldClient, "httpx2.Client, not httpx.OldClient"),
+        (AsyncNohead, OldClient, "httpx2.AsyncClient, not httpx.OldClient"),
+        (AsyncNohead, httpx2.Client, "httpx2.AsyncClient, not httpx2.Client"),
+    ],
+)
+def test_refuses_an_http_client_it_cannot_use(
+    client: type[Any], given: type[Any], message: str
+) -> None:
+    with pytest.raises(TypeError, match=message):
+        client(api_key="nohead_sk_x", http_client=given())
+
+
 @pytest.mark.parametrize("client", [Nohead, AsyncNohead])
 def test_refuses_an_empty_api_key_whatever_the_environment_has(
     client: type[Nohead | AsyncNohead], monkeypatch: pytest.MonkeyPatch
@@ -252,9 +273,9 @@ def test_refuses_a_base_url_that_is_not_http(base_url: str) -> None:
             client(api_key="k", base_url=base_url)
 
 
-def fresh(response: httpx.Response) -> httpx.Response:
+def fresh(response: httpx2.Response) -> httpx2.Response:
     """A copy of a reply to send: a response object can be sent only once."""
-    return httpx.Response(response.status_code, headers=response.headers, content=response.content)
+    return httpx2.Response(response.status_code, headers=response.headers, content=response.content)
 
 
 class ProjectAsks:
@@ -289,13 +310,13 @@ async def test_calls_at_the_same_time_share_one_project_lookup(
     seen: list[str] = []
     asks = ProjectAsks(monkeypatch, 3)
 
-    async def handler(request: httpx.Request) -> httpx.Response:
+    async def handler(request: httpx2.Request) -> httpx2.Response:
         seen.append(request.url.path)
         if request.url.path == "/v1/me":
             await asks.all_asked()  # the lookup ends only once every call waits for it
         return fresh(ME if request.url.path == "/v1/me" else LAST_PAGE)
 
-    http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    http = httpx2.AsyncClient(transport=httpx2.MockTransport(handler))
     nohead = AsyncNohead(api_key="k", base_url="https://api.test", http_client=http)
     copy = nohead.with_options(timeout=5)
     await asyncio.gather(nohead.collections.list(), nohead.webhooks.list(), copy.collections.list())
@@ -323,7 +344,7 @@ def test_threads_share_one_project_lookup() -> None:
     seen: list[str] = []
     arrived = threading.Semaphore(0)
 
-    def handler(request: httpx.Request) -> httpx.Response:
+    def handler(request: httpx2.Request) -> httpx2.Response:
         seen.append(request.url.path)
         if request.url.path == "/v1/me":
             # The lookup ends only once every thread is waiting for it.
@@ -331,7 +352,7 @@ def test_threads_share_one_project_lookup() -> None:
                 assert arrived.acquire(timeout=5), "the threads didn't all wait for the lookup"
         return fresh(ME if request.url.path == "/v1/me" else LAST_PAGE)
 
-    http = httpx.Client(transport=httpx.MockTransport(handler))
+    http = httpx2.Client(transport=httpx2.MockTransport(handler))
     nohead = Nohead(api_key="k", base_url="https://api.test", http_client=http)
     project = nohead._client._project
     project._lock = CountedLock(project._lock, arrived)  # pyright: ignore[reportAttributeAccessIssue]
@@ -366,12 +387,12 @@ async def test_calls_at_the_same_time_share_a_failed_lookup(
     seen: list[str] = []
     asks = ProjectAsks(monkeypatch, 2)
 
-    async def handler(request: httpx.Request) -> httpx.Response:
+    async def handler(request: httpx2.Request) -> httpx2.Response:
         seen.append(request.url.path)
         await asks.all_asked()
-        return httpx.Response(401, json={"error": {"type": "authentication_error"}})
+        return httpx2.Response(401, json={"error": {"type": "authentication_error"}})
 
-    http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    http = httpx2.AsyncClient(transport=httpx2.MockTransport(handler))
     nohead = AsyncNohead(api_key="k", base_url="https://api.test", http_client=http)
     results = await asyncio.gather(
         nohead.collections.list(), nohead.webhooks.list(), return_exceptions=True

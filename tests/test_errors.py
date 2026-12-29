@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import httpx
+import httpx2
 import pytest
 
 from nohead import (
@@ -24,7 +24,7 @@ from .conftest import Make, api_error, raw, resolve
 from .spec import SPEC
 
 
-async def failure(make: Make, response: httpx.Response) -> APIError:
+async def failure(make: Make, response: httpx2.Response) -> APIError:
     nohead, _ = make([response], max_retries=0)
     with pytest.raises(APIError) as caught:
         await resolve(nohead.records.get("rec_1"))
@@ -146,7 +146,7 @@ async def test_retry_after(make: Make) -> None:
 
 
 async def test_bodies_that_are_not_api_errors(make: Make) -> None:
-    html = httpx.Response(502, text="<html>Bad gateway</html>", headers={"x-request-id": "req_9"})
+    html = httpx2.Response(502, text="<html>Bad gateway</html>", headers={"x-request-id": "req_9"})
     error = await failure(make, raw(html))
     assert isinstance(error, InternalServerError)
     assert error.body == "<html>Bad gateway</html>"
@@ -156,7 +156,7 @@ async def test_bodies_that_are_not_api_errors(make: Make) -> None:
 async def test_fields_of_the_wrong_type(make: Make) -> None:
     # A gateway's JSON that looks like an envelope but is not one.
     body = {"error": {"type": ["x"], "message": {"text": "x"}, "request_id": 7, "details": "none"}}
-    response = httpx.Response(502, json=body, headers={"x-request-id": "req_9"})
+    response = httpx2.Response(502, json=body, headers={"x-request-id": "req_9"})
     error = await failure(make, raw(response))
     assert isinstance(error, InternalServerError)
     assert (error.type, error.message) == (None, "Request failed with status 502")
@@ -170,7 +170,7 @@ async def test_unknown_types_stay_api_errors(make: Make) -> None:
 
 @pytest.mark.parametrize("status", [301, 302, 307, 308])
 async def test_refuses_redirects(make: Make, status: int) -> None:
-    moved = httpx.Response(status, headers={"location": "https://api.nohead.io/v1/records/rec_1"})
+    moved = httpx2.Response(status, headers={"location": "https://api.nohead.io/v1/records/rec_1"})
     nohead, calls = make([raw(moved)])
     with pytest.raises(APIError) as caught:
         await resolve(nohead.records.get("rec_1"))
@@ -183,7 +183,7 @@ async def test_refuses_redirects(make: Make, status: int) -> None:
 
 
 async def test_refuses_a_redirect_without_a_location(make: Make) -> None:
-    error = await failure(make, raw(httpx.Response(302)))
+    error = await failure(make, raw(httpx2.Response(302)))
     assert str(error) == "302 redirect: The API answered with a redirect; check the base URL"
     assert (error.type, error.message) == (
         "redirect",

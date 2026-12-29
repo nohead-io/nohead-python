@@ -6,7 +6,7 @@ import random
 import time
 from collections.abc import Iterator
 
-import httpx
+import httpx2
 import pytest
 
 from nohead import (
@@ -28,14 +28,14 @@ BACKOFF_WAIT = 0.25
 """What the backoff waits in test_retries_what_can_succeed_on_a_retry."""
 
 
-def in_progress(*codes: str) -> httpx.Response:
+def in_progress(*codes: str) -> httpx2.Response:
     details = [{"code": code, "message": f"{code} message"} for code in codes]
     return api_error(409, "conflict", details=details)
 
 
 # The first attempt's reply, and the seconds waited before the one retry, or None when
 # it is not retried.
-RETRIES: list[tuple[str, httpx.Response | Exception, list[float] | None]] = [
+RETRIES: list[tuple[str, httpx2.Response | Exception, list[float] | None]] = [
     ("409 in progress", in_progress("in_progress"), [BACKOFF_WAIT]),
     ("409 in progress among others", in_progress("taken", "in_progress"), [BACKOFF_WAIT]),
     ("409 not in progress", in_progress("taken"), None),
@@ -73,10 +73,10 @@ RETRIES: list[tuple[str, httpx.Response | Exception, list[float] | None]] = [
         )
         for value in ["-1", "+5", ".5", "5.", "1e3", "inf", "nan", "0x10", "2026-10-02T12:00:05Z"]
     ],
-    ("connection error", httpx.ConnectError("refused"), [BACKOFF_WAIT]),
-    ("dropped connection", httpx.RemoteProtocolError("Server disconnected"), [BACKOFF_WAIT]),
-    ("corrupt compressed body", httpx.DecodingError("incorrect header check"), [BACKOFF_WAIT]),
-    ("timeout", httpx.ReadTimeout("slow"), [BACKOFF_WAIT]),
+    ("connection error", httpx2.ConnectError("refused"), [BACKOFF_WAIT]),
+    ("dropped connection", httpx2.RemoteProtocolError("Server disconnected"), [BACKOFF_WAIT]),
+    ("corrupt compressed body", httpx2.DecodingError("incorrect header check"), [BACKOFF_WAIT]),
+    ("timeout", httpx2.ReadTimeout("slow"), [BACKOFF_WAIT]),
 ]
 
 
@@ -85,7 +85,7 @@ RETRIES: list[tuple[str, httpx.Response | Exception, list[float] | None]] = [
 )
 async def test_retries_what_can_succeed_on_a_retry(
     make: Make,
-    first: httpx.Response | Exception,
+    first: httpx2.Response | Exception,
     expected: list[float] | None,
     waits: list[float],
     monkeypatch: pytest.MonkeyPatch,
@@ -95,7 +95,7 @@ async def test_retries_what_can_succeed_on_a_retry(
     if expected is None:
         with pytest.raises(APIError) as caught:
             await resolve(nohead.records.create("posts", data={}))
-        assert isinstance(first, httpx.Response)
+        assert isinstance(first, httpx2.Response)
         assert caught.value.status == first.status_code
         assert len(calls.calls) == 1
         assert waits == []
@@ -139,7 +139,7 @@ async def test_backs_off_exponentially_with_jitter_up_to_8_s(
 
 
 async def test_stops_after_max_retries(make: Make) -> None:
-    nohead, calls = make([httpx.ConnectError("refused")], max_retries=0)
+    nohead, calls = make([httpx2.ConnectError("refused")], max_retries=0)
     with pytest.raises(APIConnectionError):
         await resolve(nohead.records.get("r"))
     assert len(calls.calls) == 1
@@ -148,12 +148,12 @@ async def test_stops_after_max_retries(make: Make) -> None:
 @pytest.mark.parametrize(
     "error",
     [
-        httpx.UnsupportedProtocol("Request URL has an unsupported protocol 'ftp://'."),
-        httpx.LocalProtocolError("Illegal header value"),
+        httpx2.UnsupportedProtocol("Request URL has an unsupported protocol 'ftp://'."),
+        httpx2.LocalProtocolError("Illegal header value"),
     ],
 )
 async def test_does_not_retry_a_request_that_cannot_be_sent(
-    make: Make, error: httpx.TransportError, waits: list[float]
+    make: Make, error: httpx2.TransportError, waits: list[float]
 ) -> None:
     nohead, calls = make([error])
     with pytest.raises(NoheadError, match="Could not send the request") as caught:
@@ -176,7 +176,7 @@ async def test_does_not_retry_an_upload_that_cannot_be_sent(make: Make) -> None:
             },
         },
     )
-    nohead, calls = make([created, httpx.UnsupportedProtocol("unsupported protocol")])
+    nohead, calls = make([created, httpx2.UnsupportedProtocol("unsupported protocol")])
     with pytest.raises(NoheadError, match="Could not send the request"):
         await resolve(nohead.assets.upload(b"x"))
     assert [c.method for c in calls.calls] == ["POST", "PUT"]
@@ -232,7 +232,7 @@ async def test_reports_each_retry_to_on_retry(make: Make, waits: list[float]) ->
     nohead, _ = make(
         [
             api_error(503, "service_unavailable", {"retry-after": "2"}),
-            httpx.ConnectError("refused"),
+            httpx2.ConnectError("refused"),
             json_response(200, LAST_PAGE_BODY),
         ],
         on_retry=events.append,

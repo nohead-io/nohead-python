@@ -1,4 +1,4 @@
-# Weekly, grouped dependency updates: the runtime dependencies (httpx,
+# Weekly, grouped dependency updates: the runtime dependencies (httpx2,
 # pydantic), the development tools and the CI actions.
 version: 2
 

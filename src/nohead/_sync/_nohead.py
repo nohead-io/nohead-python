@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping, Sequence
 from types import TracebackType
 from typing import Any, Self
 
-import httpx
+import httpx2
 
 from .. import _base
 from .._pagination import Page
@@ -64,7 +64,7 @@ class Nohead:
         warnings: bool = True,
         on_retry: Callable[[RetryEvent], object] | None = None,
         rich_text: RichText | None = None,
-        http_client: httpx.Client | None = None,
+        http_client: httpx2.Client | None = None,
     ) -> None:
         """
         Args:
@@ -85,7 +85,7 @@ class Nohead:
             rich_text: How rich text fields read in the records and drafts returned:
                 `document` (the API's default), `html` or `markdown`. A call's own
                 `rich_text` overrides it.
-            http_client: An httpx client to send requests with (proxies, transports).
+            http_client: An httpx2 client to send requests with (proxies, transports).
 
         Empty strings count as not given.
         """

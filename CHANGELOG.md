@@ -5,6 +5,18 @@ Changes to the `nohead` package that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## Unreleased
+
+- **Breaking:** the SDK sends requests with
+  [httpx2](https://pydantic.dev/docs/httpx2/), the maintained continuation of
+  httpx, in place of httpx. An `http_client` you pass must be an
+  `httpx2.Client` (`httpx2.AsyncClient` for `AsyncNohead`): change the import
+  from `httpx` to `httpx2`. One from httpx raises `TypeError`. An `APIError`'s
+  `headers`, and the `__cause__` of connection errors, are httpx2's too.
+- Certificates are checked against the operating system's store, no longer
+  certifi's list. A minimal container image without any needs its
+  `ca-certificates` package.
+
 ## 0.34.0
 
 - Videos have a length. An asset's `duration_ms` is its video's, in
