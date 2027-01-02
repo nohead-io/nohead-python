@@ -5,6 +5,7 @@ parser behave."""
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import threading
@@ -298,17 +299,22 @@ async def test_a_malformed_response_is_a_connection_error(
     assert len(server.seen) == 2
 
 
-async def test_a_corrupt_compressed_body_is_a_connection_error(
-    server: LocalServer, connect: Connect
+@pytest.mark.parametrize(
+    "body",
+    # Cut off after all of the data, where only the missing end gives it away.
+    [b"not gzip at all", gzip.compress(json.dumps(record("rec_1")).encode())[:-8]],
+    ids=["corrupt", "cut off"],
+)
+async def test_an_unreadable_compressed_body_is_a_connection_error(
+    server: LocalServer, connect: Connect, body: bytes
 ) -> None:
-    def corrupt(handler: Handler) -> None:
-        body = b"not gzip at all"
+    def unreadable(handler: Handler) -> None:
         handler.head(
             200, len(body), {"Content-Type": "application/json", "Content-Encoding": "gzip"}
         )
         handler.wfile.write(body)
 
-    server.routes = {("GET", "/v1/records/rec_1"): corrupt}
+    server.routes = {("GET", "/v1/records/rec_1"): unreadable}
     nohead = connect(max_retries=1)
     with pytest.raises(
         APIConnectionError, match=r"^The response from 127\.0\.0\.1 could not be read: "

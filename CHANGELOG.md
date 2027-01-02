@@ -8,11 +8,13 @@ section is its GitHub release's notes.
 ## Unreleased
 
 - **Breaking:** the SDK sends requests with
-  [httpx2](https://pydantic.dev/docs/httpx2/), the maintained continuation of
-  httpx, in place of httpx. An `http_client` you pass must be an
+  [httpx2](https://pydantic.dev/docs/httpx2/) (2.18.4 or newer), the maintained
+  continuation of httpx, in place of httpx. An `http_client` you pass must be an
   `httpx2.Client` (`httpx2.AsyncClient` for `AsyncNohead`): change the import
   from `httpx` to `httpx2`. One from httpx raises `TypeError`. An `APIError`'s
   `headers`, and the `__cause__` of connection errors, are httpx2's too.
+- A compressed response that was cut off on its way raises `APIConnectionError`,
+  after the usual retries. It could be read as if it were whole.
 - Certificates are checked against the operating system's store, no longer
   certifi's list. A minimal container image without any needs its
   `ca-certificates` package.
